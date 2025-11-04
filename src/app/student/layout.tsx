@@ -8,6 +8,7 @@ import {
 import { StudentSidebar } from "@/components/app/student-sidebar"
 import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import React from "react"
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
   return (
@@ -23,7 +24,9 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
           </Button>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-          {children}
+          <React.Suspense fallback={<div>Loading...</div>}>
+            {children}
+          </React.Suspense>
         </main>
       </SidebarInset>
     </SidebarProvider>

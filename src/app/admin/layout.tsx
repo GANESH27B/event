@@ -1,5 +1,5 @@
 
-import type { ReactNode } from "react"
+import type { ReactNode, Suspense } from "react"
 import {
   SidebarProvider,
   SidebarInset,
@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Button } from "@/components/ui/button"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import React from "react"
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const avatar = PlaceHolderImages.find(img => img.id === 'profile-avatar-1');
@@ -43,7 +44,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-          {children}
+          <React.Suspense fallback={<div>Loading...</div>}>
+            {children}
+          </React.Suspense>
         </main>
       </SidebarInset>
     </SidebarProvider>
