@@ -21,7 +21,6 @@ import {
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 const menuItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -34,7 +33,6 @@ const menuItems = [
 
 export function StudentSidebar() {
   const pathname = usePathname()
-  const avatar = PlaceHolderImages.find(img => img.id === 'profile-avatar-2');
 
   return (
     <Sidebar>
@@ -44,7 +42,7 @@ export function StudentSidebar() {
       
       <div className="p-4 text-center">
         <Avatar className="mx-auto h-20 w-20 mb-2">
-            {avatar && <AvatarImage src={avatar.imageUrl} alt="Student" />}
+            <AvatarImage src="https://images.unsplash.com/photo-1529068755536-a5ade0dcb4e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwcG9ydHJhaXR8ZW58MHx8fHwxNzYyMjU0ODM1fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Student" />
             <AvatarFallback>ST</AvatarFallback>
         </Avatar>
         <p className="font-semibold">Alex Johnson</p>
