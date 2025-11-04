@@ -12,7 +12,10 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-headline font-bold">Welcome back, Alex!</h1>
+      <div>
+        <h1 className="text-3xl font-headline font-bold">Student Dashboard</h1>
+        <p className="text-muted-foreground">Welcome back, Alex!</p>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard title="Upcoming Events" value={upcomingEvents.length.toString()} icon="CalendarClock" />
         <StatsCard title="Registered Events" value={registeredEventsCount.toString()} icon="ClipboardList" />
