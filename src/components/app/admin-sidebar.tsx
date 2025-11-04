@@ -17,7 +17,8 @@ import {
   LifeBuoy,
   PlusCircle,
   LogOut,
-  Settings
+  Settings,
+  PieChart
 } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
@@ -29,7 +30,7 @@ const menuItems = [
   { href: "/admin/calendar", label: "Calendar", icon: Calendar },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/students", label: "Students", icon: GraduationCap },
-  { href: "/admin/support", label: "Support", icon: LifeBuoy },
+  { href: "/admin/support", label: "Analytics", icon: PieChart },
 ]
 
 export function AdminSidebar() {
