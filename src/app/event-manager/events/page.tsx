@@ -20,7 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, UploadCloud, CheckCircle, XCircle, Users, Copy, Edit, Trash2, Search } from "lucide-react"
+import { MoreHorizontal, UploadCloud, CheckCircle, XCircle, Users, Copy, Edit, Trash2, Search, Eye } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
 import type { events as eventType } from "@/lib/data"
@@ -284,6 +284,11 @@ export default function EventManagerEventsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                           <DropdownMenuItem>
+                                <Link href={`/admin/events/view/${event.id}`} className="flex items-center w-full">
+                                    <Eye className="mr-2 h-4 w-4" /> View
+                                </Link>
+                            </DropdownMenuItem>
                            <DropdownMenuItem>
                                 <Link href={`/admin/events/edit/${event.id}`} className="flex items-center w-full">
                                     <Edit className="mr-2 h-4 w-4" /> Edit
