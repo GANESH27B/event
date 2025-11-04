@@ -1,4 +1,3 @@
-
 "use client"
 
 import Image from "next/image"
@@ -19,16 +18,30 @@ interface EventCardProps {
 export function EventCard({ event }: EventCardProps) {
   const { toast } = useToast()
   const [isRegistered, setIsRegistered] = useState(false);
-  
-  // Hardcoded student ID for now
-  const studentId = "student-alex-johnson"; 
+  const [studentId, setStudentId] = useState<string | null>(null);
 
   useEffect(() => {
-    const registrations = JSON.parse(localStorage.getItem(`registrations_${studentId}`) || '[]');
-    setIsRegistered(registrations.includes(event.id));
-  }, [event.id, studentId]);
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (loggedInUserString) {
+      const user = JSON.parse(loggedInUserString);
+      if (user.role === 'student') {
+        setStudentId(user.id);
+        const registrations = JSON.parse(localStorage.getItem(`registrations_${user.id}`) || '[]');
+        setIsRegistered(registrations.includes(event.id));
+      }
+    }
+  }, [event.id]);
 
   const handleRegister = () => {
+    if (!studentId) {
+      toast({
+        variant: "destructive",
+        title: "Not Logged In",
+        description: `You must be logged in as a student to register.`,
+      })
+      return;
+    }
+
     const registrations = JSON.parse(localStorage.getItem(`registrations_${studentId}`) || '[]');
     
     if (isRegistered) {

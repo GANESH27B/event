@@ -1,4 +1,3 @@
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -73,12 +72,13 @@ export function UnifiedLoginForm() {
     const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
     const storedStudents = JSON.parse(localStorage.getItem('students') || '[]');
     
-    const user = storedUsers.find((u: any) => u.email === values.email);
-    const student = storedStudents.find((s: any) => s.email === values.email);
-
-    const account = user || student;
+    const allUsers = [...storedUsers, ...storedStudents];
+    const account = allUsers.find((u: any) => u.email === values.email);
 
     if (account) {
+        sessionStorage.setItem('loggedInUser', JSON.stringify(account));
+        window.dispatchEvent(new CustomEvent('userLoggedIn'));
+
         toast({ title: "Login Successful!", description: `Welcome back, ${account.name}!` });
         if (account.role === 'Administrator') {
             router.push('/admin/dashboard');
@@ -97,12 +97,12 @@ export function UnifiedLoginForm() {
         id: new Date().toISOString(),
         name: values.name,
         email: values.email,
-        role: values.role,
     };
 
     if (values.role === 'student') {
         const newStudent = {
             ...commonData,
+            role: 'student',
             registrationNumber: values.registrationNumber || values.email.split('@')[0],
             department: 'Not Assigned',
             registeredEvents: 0,
@@ -113,6 +113,7 @@ export function UnifiedLoginForm() {
     } else {
          const newUser = {
             ...commonData,
+            role: values.role,
             lastLogin: new Date().toISOString().split('T')[0],
         };
         const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
@@ -211,7 +212,7 @@ export function UnifiedLoginForm() {
                  <FormField control={signupForm.control} name="registrationNumber" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Registration Number</FormLabel>
-                    <FormControl><Input placeholder="e.g., 2100030123" {...field} /></FormControl>
+                    <FormControl><Input placeholder="e.g., 2100030123" {...field} value={field.value ?? ''} /></FormControl>
                     <FormMessage />
                     </FormItem>
                 )} />

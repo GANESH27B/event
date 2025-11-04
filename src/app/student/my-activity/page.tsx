@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -21,37 +20,39 @@ export default function MyActivityPage() {
   const [participationByMonth, setParticipationByMonth] = useState<{ month: string; events: number }[]>([]);
 
   useEffect(() => {
-    // Hardcoded student ID for now
-    const studentId = "student-alex-johnson";
-    
-    const allEventsString = localStorage.getItem('events');
-    const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (loggedInUserString) {
+      const user = JSON.parse(loggedInUserString);
+      if (user.role === 'student') {
+        const allEventsString = localStorage.getItem('events');
+        const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
 
-    const registeredEventIdsString = localStorage.getItem(`registrations_${studentId}`);
-    const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
+        const registeredEventIdsString = localStorage.getItem(`registrations_${user.id}`);
+        const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
 
-    const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
+        const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
 
-    const now = new Date();
-    const pastEvents = registeredEvents.filter(event => new Date(event.date) < now);
+        const now = new Date();
+        const pastEvents = registeredEvents.filter(event => new Date(event.date) < now);
 
-    setEventsAttended(pastEvents.length);
+        setEventsAttended(pastEvents.length);
 
-    // Calculate participation by month
-    const monthlyCounts: { [key: string]: number } = {};
-    pastEvents.forEach(event => {
-      const month = format(new Date(event.date), "MMM");
-      monthlyCounts[month] = (monthlyCounts[month] || 0) + 1;
-    });
+        // Calculate participation by month
+        const monthlyCounts: { [key: string]: number } = {};
+        pastEvents.forEach(event => {
+          const month = format(new Date(event.date), "MMM");
+          monthlyCounts[month] = (monthlyCounts[month] || 0) + 1;
+        });
 
-    const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const participationData = monthOrder.map(month => ({
-      month,
-      events: monthlyCounts[month] || 0,
-    })).filter(d => d.events > 0);
-    
-    setParticipationByMonth(participationData);
-
+        const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const participationData = monthOrder.map(month => ({
+          month,
+          events: monthlyCounts[month] || 0,
+        })).filter(d => d.events > 0);
+        
+        setParticipationByMonth(participationData);
+      }
+    }
   }, []);
 
   return (

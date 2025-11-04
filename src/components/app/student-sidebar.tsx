@@ -7,6 +7,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarMenuSkeleton,
 } from "@/components/ui/sidebar"
 import {
   LayoutDashboard,
@@ -22,10 +23,11 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { useEffect, useState } from "react"
-import { students as initialStudents } from "@/lib/data"
+import type { students as studentType } from "@/lib/data"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { Skeleton } from "../ui/skeleton"
 
-type Student = (typeof initialStudents)[0];
+type Student = (typeof studentType)[0];
 
 const menuItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -40,32 +42,39 @@ export function StudentSidebar() {
   const pathname = usePathname()
   const avatarImage = PlaceHolderImages.find(img => img.id === 'profile-avatar-2');
   const [student, setStudent] = useState<Student | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const updateStudentData = () => {
-    // Hardcoded student ID for now, as used elsewhere
-    const studentId = "student-alex-johnson";
-    const storedStudentsString = localStorage.getItem('students');
-    if (storedStudentsString) {
-      const storedStudents = JSON.parse(storedStudentsString);
-      const currentStudent = storedStudents.find((s: Student) => s.id === studentId);
-      if (currentStudent) {
-        setStudent(currentStudent);
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (loggedInUserString) {
+      const loggedInUser = JSON.parse(loggedInUserString);
+      const storedStudentsString = localStorage.getItem('students');
+      if (storedStudentsString) {
+        const storedStudents = JSON.parse(storedStudentsString);
+        const currentStudent = storedStudents.find((s: Student) => s.id === loggedInUser.id);
+        if (currentStudent) {
+          setStudent(currentStudent);
+        }
       }
     }
+    setLoading(false);
   };
   
   useEffect(() => {
     updateStudentData();
 
-    // Listen for storage changes from other tabs
-    window.addEventListener('storage', updateStudentData);
-    
-    // Listen for custom event from the same tab
-    window.addEventListener('profileUpdated', updateStudentData);
+    const handleStorageChange = () => {
+        updateStudentData();
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('profileUpdated', handleStorageChange);
+    window.addEventListener('userLoggedIn', handleStorageChange);
 
     return () => {
-      window.removeEventListener('storage', updateStudentData);
-      window.removeEventListener('profileUpdated', updateStudentData);
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('profileUpdated', handleStorageChange);
+      window.removeEventListener('userLoggedIn', handleStorageChange);
     };
   }, []);
   
@@ -80,28 +89,47 @@ export function StudentSidebar() {
       </SidebarHeader>
       
       <div className="p-4 text-center">
-        <Avatar className="mx-auto h-20 w-20 mb-2">
-            <AvatarImage src={avatarImage?.imageUrl} alt={student?.name || 'Student'} />
-            <AvatarFallback>{student ? getInitials(student.name) : 'ST'}</AvatarFallback>
-        </Avatar>
-        <p className="font-semibold">{student?.name || 'Student Name'}</p>
-        <p className="text-sm text-muted-foreground">{student?.email || 'student.email@example.com'}</p>
+        {loading ? (
+          <div className="space-y-2 flex flex-col items-center">
+            <Skeleton className="h-20 w-20 rounded-full" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-40" />
+          </div>
+        ) : (
+          <>
+            <Avatar className="mx-auto h-20 w-20 mb-2">
+                <AvatarImage src={avatarImage?.imageUrl} alt={student?.name || 'Student'} />
+                <AvatarFallback>{student ? getInitials(student.name) : 'ST'}</AvatarFallback>
+            </Avatar>
+            <p className="font-semibold">{student?.name || 'Student Name'}</p>
+            <p className="text-sm text-muted-foreground">{student?.email || 'student.email@example.com'}</p>
+          </>
+        )}
       </div>
 
       <SidebarMenu className="flex-grow">
-        {menuItems.map((item) => (
-          <SidebarMenuItem key={item.href}>
-            <SidebarMenuButton
-              asChild
-              isActive={pathname.startsWith(item.href)}
-            >
-              <Link href={item.href}>
-                <item.icon />
-                {item.label}
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
+        {loading ? (
+          <>
+            <SidebarMenuSkeleton showIcon />
+            <SidebarMenuSkeleton showIcon />
+            <SidebarMenuSkeleton showIcon />
+            <SidebarMenuSkeleton showIcon />
+          </>
+        ) : (
+          menuItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith(item.href)}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  {item.label}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))
+        )}
       </SidebarMenu>
       <SidebarFooter>
          <SidebarMenuItem>

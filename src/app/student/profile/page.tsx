@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,9 +8,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { useEffect, useState, useRef } from "react"
-import { students as initialStudents } from "@/lib/data"
+import type { students as studentType } from "@/lib/data"
 
-type Student = (typeof initialStudents)[0];
+type Student = (typeof studentType)[0];
 
 export default function StudentProfilePage() {
   const avatar = PlaceHolderImages.find(img => img.id === 'profile-avatar-2');
@@ -26,16 +25,18 @@ export default function StudentProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Hardcoded student ID for now, as used elsewhere
-    const studentId = "student-alex-johnson";
-    const storedStudentsString = localStorage.getItem('students');
-    if (storedStudentsString) {
-      const storedStudents = JSON.parse(storedStudentsString);
-      const currentStudent = storedStudents.find((s: Student) => s.id === studentId);
-      if (currentStudent) {
-        setStudent(currentStudent);
-        setName(currentStudent.name || '');
-        setDepartment(currentStudent.department || '');
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (loggedInUserString) {
+      const user = JSON.parse(loggedInUserString);
+      const storedStudentsString = localStorage.getItem('students');
+      if (storedStudentsString) {
+        const storedStudents = JSON.parse(storedStudentsString);
+        const currentStudent = storedStudents.find((s: Student) => s.id === user.id);
+        if (currentStudent) {
+          setStudent(currentStudent);
+          setName(currentStudent.name || '');
+          setDepartment(currentStudent.department || '');
+        }
       }
     }
   }, []);
@@ -52,6 +53,15 @@ export default function StudentProfilePage() {
       localStorage.setItem('students', JSON.stringify(storedStudents));
       setStudent(updatedStudent);
       
+      // Update session storage as well
+      const loggedInUserString = sessionStorage.getItem('loggedInUser');
+      if (loggedInUserString) {
+        const loggedInUser = JSON.parse(loggedInUserString);
+        if (loggedInUser.id === student.id) {
+          sessionStorage.setItem('loggedInUser', JSON.stringify(updatedStudent));
+        }
+      }
+
       // Dispatch custom event to notify other components like the sidebar
       window.dispatchEvent(new CustomEvent('profileUpdated'));
 

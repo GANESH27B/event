@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -15,29 +14,32 @@ type Event = (typeof eventType)[0] & { certificate?: boolean };
 export default function MyEventsPage() {
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [pastEvents, setPastEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Hardcoded student ID for now
-    const studentId = "student-alex-johnson";
-    
-    const allEventsString = localStorage.getItem('events');
-    const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (loggedInUserString) {
+        const user = JSON.parse(loggedInUserString);
+        if (user.role === 'student') {
+            const allEventsString = localStorage.getItem('events');
+            const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
 
-    const registeredEventIdsString = localStorage.getItem(`registrations_${studentId}`);
-    const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
+            const registeredEventIdsString = localStorage.getItem(`registrations_${user.id}`);
+            const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
 
-    const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
+            const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
 
-    const now = new Date();
-    
-    const upcoming = registeredEvents.filter(event => new Date(event.date) >= now);
-    // Hardcoding certificate for some past events for demo
-    const past = registeredEvents.filter(event => new Date(event.date) < now)
-        .map((e, i) => ({ ...e, certificate: i % 2 === 0 })); 
+            const now = new Date();
+            
+            const upcoming = registeredEvents.filter(event => new Date(event.date) >= now);
+            const past = registeredEvents.filter(event => new Date(event.date) < now)
+                .map((e, i) => ({ ...e, certificate: i % 2 === 0 })); 
 
-    setUpcomingEvents(upcoming);
-    setPastEvents(past);
-
+            setUpcomingEvents(upcoming);
+            setPastEvents(past);
+        }
+    }
+    setLoading(false);
   }, []);
 
   return (
@@ -58,7 +60,9 @@ export default function MyEventsPage() {
               <CardDescription>Events you are registered for.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {upcomingEvents.length > 0 ? (
+              {loading ? (
+                 <p className="text-muted-foreground text-center">Loading your events...</p>
+              ) : upcomingEvents.length > 0 ? (
                 upcomingEvents.map((event) => (
                   <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
                     {event.image && (
@@ -86,7 +90,9 @@ export default function MyEventsPage() {
               <CardDescription>Events you have attended.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {pastEvents.length > 0 ? (
+              {loading ? (
+                <p className="text-muted-foreground text-center">Loading your events...</p>
+              ) : pastEvents.length > 0 ? (
                 pastEvents.map((event) => (
                   <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
                     {event.image && (
