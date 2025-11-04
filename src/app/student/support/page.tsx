@@ -33,13 +33,14 @@ export default function StudentSupportPage() {
     
     useEffect(() => {
         const loggedInUser = sessionStorage.getItem('loggedInUser');
+        const allTicketsString = localStorage.getItem('supportTickets');
+        const allTickets = allTicketsString ? JSON.parse(allTicketsString) : initialTickets;
+        setTickets(allTickets);
+
         if (loggedInUser) {
             const user = JSON.parse(loggedInUser);
             setStudentId(user.id);
             setStudentName(user.name);
-
-            const allTickets = JSON.parse(localStorage.getItem('supportTickets') || JSON.stringify(initialTickets));
-            setTickets(allTickets);
             setMyTickets(allTickets.filter((t: SupportTicket) => t.studentId === user.id));
         }
     }, []);
@@ -87,7 +88,7 @@ export default function StudentSupportPage() {
     };
 
      const handleSendReply = () => {
-        if (!selectedTicket || !replyMessage.trim()) return;
+        if (!selectedTicket || !replyMessage.trim() || !studentId) return;
 
         const newMessage: SupportMessage = {
             id: `msg-${Date.now()}`,
@@ -115,7 +116,8 @@ export default function StudentSupportPage() {
     };
 
     const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        if (!name) return "";
+        return name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
     }
 
 
@@ -241,3 +243,5 @@ export default function StudentSupportPage() {
         </div>
     )
 }
+
+    
