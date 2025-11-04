@@ -20,11 +20,15 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, UploadCloud, CheckCircle, XCircle } from "lucide-react"
+import { MoreHorizontal, UploadCloud, CheckCircle, XCircle, Users, Copy, Edit, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
 import type { events as eventType } from "@/lib/data"
 import { useSearchParams } from "next/navigation"
+import { useToast } from "@/hooks/use-toast"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+
 
 type Event = (typeof eventType)[number] & { brochure?: string | null };
 
@@ -32,6 +36,11 @@ export default function AdminEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const searchParams = useSearchParams();
   const query = searchParams.get('query') || '';
+  const { toast } = useToast();
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [viewParticipantsOpen, setViewParticipantsOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -49,13 +58,51 @@ export default function AdminEventsPage() {
     );
   }, [events, query]);
 
-  const deleteEvent = (eventId: string) => {
-    const updatedEvents = events.filter(event => event.id !== eventId);
-    setEvents(updatedEvents);
-    localStorage.setItem('events', JSON.stringify(updatedEvents));
+  const handleOpenDeleteDialog = (event: Event) => {
+    setSelectedEvent(event);
+    setDialogOpen(true);
   };
 
+  const deleteEvent = () => {
+    if (!selectedEvent) return;
+
+    const updatedEvents = events.filter(event => event.id !== selectedEvent.id);
+    setEvents(updatedEvents);
+    localStorage.setItem('events', JSON.stringify(updatedEvents));
+    
+    toast({
+      title: "Event Deleted",
+      description: `"${selectedEvent.title}" has been removed.`,
+    });
+
+    setDialogOpen(false);
+    setSelectedEvent(null);
+  };
+  
+  const duplicateEvent = (eventToDuplicate: Event) => {
+    const newEvent = {
+        ...eventToDuplicate,
+        id: new Date().toISOString(),
+        title: `Copy of ${eventToDuplicate.title}`,
+        status: 'Draft',
+        registrations: 0,
+    };
+    const updatedEvents = [...events, newEvent];
+    setEvents(updatedEvents);
+    localStorage.setItem('events', JSON.stringify(updatedEvents));
+    toast({
+        title: "Event Duplicated",
+        description: `"${eventToDuplicate.title}" has been duplicated.`,
+    });
+  }
+
+  const handleViewParticipants = (event: Event) => {
+    setSelectedEvent(event);
+    setViewParticipantsOpen(true);
+  }
+
   return (
+    <>
     <Card>
       <CardHeader>
         <div className="flex justify-between items-start">
@@ -111,7 +158,7 @@ export default function AdminEventsPage() {
                     {event.eventManager}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={event.status === 'Published' ? 'default' : 'secondary'}>{event.status}</Badge>
+                    <Badge variant={event.status === 'Published' ? 'default' : event.status === 'Draft' ? 'secondary' : 'outline'}>{event.status}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {event.registrations}
@@ -131,14 +178,27 @@ export default function AdminEventsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                        <DropdownMenuItem>
+                            <Link href={`/admin/events/edit/${event.id}`} className="flex items-center w-full">
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => duplicateEvent(event)}>
+                          <Copy className="mr-2 h-4 w-4" />
+                          Duplicate
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewParticipants(event)}>
+                          <Users className="mr-2 h-4 w-4" />
+                          View Participants
+                        </DropdownMenuItem>
                         <DropdownMenuItem>
                           <UploadCloud className="mr-2 h-4 w-4" />
                           Upload Participants
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600" onClick={() => deleteEvent(event.id)}>Delete</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600" onClick={() => handleOpenDeleteDialog(event)}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -155,5 +215,49 @@ export default function AdminEventsPage() {
         </Table>
       </CardContent>
     </Card>
+    
+    <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this event?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the event
+                "{selectedEvent?.title}".
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSelectedEvent(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={deleteEvent}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    
+    {selectedEvent && (
+        <Dialog open={viewParticipantsOpen} onOpenChange={setViewParticipantsOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Participants for {selectedEvent.title}</DialogTitle>
+                    <DialogDescription>
+                        A total of {selectedEvent.registrations} participants have registered for this event.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                  {selectedEvent.registrations > 0 ? (
+                    <ul className="space-y-2 h-64 overflow-y-auto">
+                        {Array.from({ length: selectedEvent.registrations }).map((_, i) => (
+                            <li key={i} className="text-sm">participant{i+1}@example.com</li>
+                        ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center">No participants have registered yet.</p>
+                  )}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setViewParticipantsOpen(false)}>Close</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )}
+    </>
   )
 }
