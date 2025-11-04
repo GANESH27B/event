@@ -42,7 +42,7 @@ export function SearchInput({ placeholder }: { placeholder: string }) {
         placeholder={placeholder}
         className="w-full bg-background shadow-none appearance-none pl-8 md:w-2/3 lg:w-1/3"
         onChange={(e) => handleSearch(e.target.value)}
-        defaultValue={searchParams.get('query')?.toString()}
+        defaultValue={searchParams.get('query')?.toString() || ''}
       />
     </div>
   );
