@@ -6,10 +6,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { StudentSidebar } from "@/components/app/student-sidebar"
-import { Bell, Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SearchInput } from "@/components/app/search-input"
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
   return (
@@ -18,9 +16,7 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
       <SidebarInset className="flex flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
           <SidebarTrigger className="md:hidden" />
-          <div className="flex-1">
-            <SearchInput placeholder="Search events..." />
-          </div>
+          <div className="flex-1" />
           <Button variant="ghost" size="icon">
             <Bell className="h-5 w-5" />
             <span className="sr-only">Notifications</span>
