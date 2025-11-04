@@ -9,8 +9,6 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar"
 import {
-  LayoutDashboard,
-  Calendar,
   Ticket,
   LogOut,
   Settings,
@@ -21,9 +19,7 @@ import Link from "next/link"
 import { Button } from "../ui/button"
 
 const menuItems = [
-  { href: "/event-manager/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/events", label: "Events", icon: Ticket },
-  { href: "/admin/calendar", label: "Calendar", icon: Calendar },
 ]
 
 export function EventManagerSidebar() {

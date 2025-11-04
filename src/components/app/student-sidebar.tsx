@@ -12,8 +12,6 @@ import {
   LayoutDashboard,
   Calendar,
   Ticket,
-  User,
-  Activity,
   LifeBuoy,
   LogOut,
   Settings,
@@ -27,9 +25,6 @@ const menuItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/student/events", label: "Browse Events", icon: Ticket },
   { href: "/student/calendar", label: "Calendar", icon: Calendar },
-  { href: "/student/my-events", label: "My Events", icon: Calendar },
-  { href: "/student/my-activity", label: "My Activity", icon: Activity },
-  { href: "/student/profile", label: "Profile", icon: User },
   { href: "/student/support", label: "Support", icon: LifeBuoy },
 ]
 
