@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { format } from "date-fns"
-import { Calendar as CalendarIcon, Upload } from "lucide-react"
+import { Calendar as CalendarIcon, Upload, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -69,6 +69,7 @@ export default function NewEventPage() {
         location: "",
         capacity: 100,
         eventOrganizers: "",
+        eventBrochure: undefined,
         inChargeName: "",
         contactNumber: "",
         inChargeEmail: "",
@@ -86,6 +87,8 @@ export default function NewEventPage() {
     })
     router.push('/admin/events');
   }
+
+  const brochureRef = form.register("eventBrochure");
 
   return (
     <Form {...form}>
@@ -256,22 +259,64 @@ export default function NewEventPage() {
                                 <FormMessage />
                             </FormItem>
                         )} />
-                        <FormField control={form.control} name="eventBrochure" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Event Brochure</FormLabel>
-                                <FormControl>
-                                    <Button variant="outline" asChild className="w-full cursor-pointer">
-                                        <div>
-                                            <Upload className="mr-2 h-4 w-4" />
-                                            Upload PDF/Image
-                                            <Input type="file" className="sr-only" {...field} />
-                                        </div>
-                                    </Button>
-                                </FormControl>
-                                <FormDescription>Upload a brochure for your event (PDF, PNG, JPG).</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
+                        <FormField
+                            control={form.control}
+                            name="eventBrochure"
+                            render={({ field }) => {
+                                const file = field.value?.[0];
+                                return (
+                                    <FormItem>
+                                        <FormLabel>Event Brochure</FormLabel>
+                                        <FormControl>
+                                            <>
+                                                <Input
+                                                    type="file"
+                                                    className="sr-only"
+                                                    {...brochureRef}
+                                                    accept="application/pdf,image/png,image/jpeg"
+                                                    id="brochure-upload"
+                                                />
+                                                <label
+                                                    htmlFor="brochure-upload"
+                                                    className={cn(
+                                                        "w-full cursor-pointer",
+                                                        !file && "block"
+                                                    )}
+                                                >
+                                                    {!file && (
+                                                        <div className="flex items-center justify-center w-full border-2 border-dashed rounded-lg p-6 text-muted-foreground hover:bg-muted/50">
+                                                            <div className="text-center">
+                                                                <Upload className="mx-auto h-8 w-8" />
+                                                                <p className="mt-2">Click to upload PDF/Image</p>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </label>
+                                            </>
+                                        </FormControl>
+                                        {file && (
+                                            <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
+                                                <span className="text-sm font-medium text-foreground truncate">
+                                                    {file.name}
+                                                </span>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-6 w-6"
+                                                    onClick={() => form.setValue("eventBrochure", undefined)}
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                    <span className="sr-only">Remove file</span>
+                                                </Button>
+                                            </div>
+                                        )}
+                                        <FormDescription>Upload a brochure for your event (PDF, PNG, JPG).</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )
+                            }}
+                        />
                     </CardContent>
                 </Card>
             </div>
@@ -280,5 +325,3 @@ export default function NewEventPage() {
     </Form>
   )
 }
-
-    
