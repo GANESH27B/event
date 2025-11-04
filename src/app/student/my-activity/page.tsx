@@ -1,13 +1,57 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { StatsCard } from "@/components/app/stats-card"
 import { studentActivityData } from "@/lib/data"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { Trophy } from "lucide-react"
+import { format } from "date-fns"
+
+type Event = {
+  id: string;
+  title: string;
+  date: string;
+};
 
 export default function MyActivityPage() {
-  const { eventsAttended, roles, feedbackSubmitted, achievements, participationByMonth } = studentActivityData;
+  const { roles, feedbackSubmitted, achievements } = studentActivityData;
+  const [eventsAttended, setEventsAttended] = useState(0);
+  const [participationByMonth, setParticipationByMonth] = useState<{ month: string; events: number }[]>([]);
+
+  useEffect(() => {
+    // Hardcoded student ID for now
+    const studentId = "student-alex-johnson";
+    
+    const allEventsString = localStorage.getItem('events');
+    const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
+
+    const registeredEventIdsString = localStorage.getItem(`registrations_${studentId}`);
+    const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
+
+    const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
+
+    const now = new Date();
+    const pastEvents = registeredEvents.filter(event => new Date(event.date) < now);
+
+    setEventsAttended(pastEvents.length);
+
+    // Calculate participation by month
+    const monthlyCounts: { [key: string]: number } = {};
+    pastEvents.forEach(event => {
+      const month = format(new Date(event.date), "MMM");
+      monthlyCounts[month] = (monthlyCounts[month] || 0) + 1;
+    });
+
+    const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const participationData = monthOrder.map(month => ({
+      month,
+      events: monthlyCounts[month] || 0,
+    })).filter(d => d.events > 0);
+    
+    setParticipationByMonth(participationData);
+
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -32,16 +76,17 @@ export default function MyActivityPage() {
                             <BarChart data={participationByMonth}>
                                 <XAxis
                                 dataKey="month"
-                                stroke="#888888"
+                                stroke="hsl(var(--muted-foreground))"
                                 fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
                                 />
                                 <YAxis
-                                stroke="#888888"
+                                stroke="hsl(var(--muted-foreground))"
                                 fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
+                                allowDecimals={false}
                                 tickFormatter={(value) => `${value}`}
                                 />
                                 <Tooltip
