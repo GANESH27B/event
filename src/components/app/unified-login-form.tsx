@@ -1,11 +1,10 @@
 
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -61,7 +60,7 @@ export function UnifiedLoginForm() {
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { role: "student", email: "", password: "", name: "" },
+    defaultValues: { role: "student", email: "", password: "", name: "", registrationNumber: "" },
   })
 
   const forgotPasswordForm = useForm<z.infer<typeof forgotPasswordSchema>>({
@@ -74,14 +73,16 @@ export function UnifiedLoginForm() {
     const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
     const storedStudents = JSON.parse(localStorage.getItem('students') || '[]');
     
-    const allUsers = [...storedUsers, ...storedStudents];
-    const user = allUsers.find(u => u.email === values.email);
+    const user = storedUsers.find((u: any) => u.email === values.email);
+    const student = storedStudents.find((s: any) => s.email === values.email);
 
-    if (user) {
-        toast({ title: "Login Successful!", description: `Welcome back, ${user.name}!` });
-        if (user.role === 'Administrator') {
+    const account = user || student;
+
+    if (account) {
+        toast({ title: "Login Successful!", description: `Welcome back, ${account.name}!` });
+        if (account.role === 'Administrator') {
             router.push('/admin/dashboard');
-        } else if (user.role === 'Event Manager') {
+        } else if (account.role === 'Event Manager') {
             router.push('/event-manager/dashboard');
         } else {
             router.push('/student/dashboard');
