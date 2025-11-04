@@ -114,7 +114,7 @@ export function UnifiedLoginForm() {
         const existingStudents = JSON.parse(localStorage.getItem('students') || '[]');
         localStorage.setItem('students', JSON.stringify([...existingStudents, newStudent]));
     }
-    toast({ title: "Account Created!", description: "Please check your email to verify your account." })
+    toast({ title: "Account Created!", description: "Your account has been created successfully. You can now log in." })
     setAuthView("login")
   }
 
