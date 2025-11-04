@@ -33,8 +33,8 @@ export default function StudentProfilePage() {
       const currentStudent = storedStudents.find((s: Student) => s.id === studentId);
       if (currentStudent) {
         setStudent(currentStudent);
-        setName(currentStudent.name);
-        setDepartment(currentStudent.department);
+        setName(currentStudent.name || '');
+        setDepartment(currentStudent.department || '');
       }
     }
   }, []);
