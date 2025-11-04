@@ -162,10 +162,59 @@ export const students: { id: string, name: string, email: string, registrationNu
     { id: "student-alex-johnson", name: "Alex Johnson", email: "alex.j@student.edu", registrationNumber: "2100030123", department: 'Computer Science', registeredEvents: 0, attendedEvents: 0 }
 ];
 
-export const supportTickets: { id: string, subject: string, description: string, student: string, status: "Open" | "In Progress" | "Closed", lastUpdate: string }[] = [
-    { id: "TKT-001", subject: "Unable to register for 'Introduction to AI'", description: "I am trying to register for the 'Introduction to AI' workshop, but I keep getting an error message. Can you please help?", student: "Alex Johnson", status: "Open", lastUpdate: "2024-07-15T10:00:00Z" },
-    { id: "TKT-002", subject: "Certificate not received for 'Art Workshop'", description: "I attended the 'Abstract Art Workshop' last month but I haven't received my participation certificate yet.", student: "Jane Doe", status: "In Progress", lastUpdate: "2024-07-14T14:30:00Z" },
-    { id: "TKT-003", subject: "Query about Music Fest timings", description: "Could you please confirm the start and end times for the Campus Music Fest? The poster has conflicting information.", student: "Sam Wilson", status: "Closed", lastUpdate: "2024-07-13T18:00:00Z" },
+export type SupportMessage = {
+    id: string;
+    sender: "student" | "admin";
+    text: string;
+    timestamp: string;
+};
+
+export type SupportTicket = {
+    id: string;
+    subject: string;
+    studentName: string;
+    studentId: string;
+    status: "Open" | "In Progress" | "Closed";
+    lastUpdate: string;
+    messages: SupportMessage[];
+};
+
+export const supportTickets: SupportTicket[] = [
+    {
+        id: "TKT-001",
+        subject: "Unable to register for 'Introduction to AI'",
+        studentName: "Alex Johnson",
+        studentId: "student-alex-johnson",
+        status: "Open",
+        lastUpdate: "2024-07-15T10:00:00Z",
+        messages: [
+            { id: "msg-1", sender: "student", text: "I am trying to register for the 'Introduction to AI' workshop, but I keep getting an error message. Can you please help?", timestamp: "2024-07-15T10:00:00Z" }
+        ]
+    },
+    {
+        id: "TKT-002",
+        subject: "Certificate not received for 'Art Workshop'",
+        studentName: "Jane Doe",
+        studentId: "student-jane-doe",
+        status: "In Progress",
+        lastUpdate: "2024-07-14T14:30:00Z",
+        messages: [
+            { id: "msg-2", sender: "student", text: "I attended the 'Abstract Art Workshop' last month but I haven't received my participation certificate yet.", timestamp: "2024-07-14T14:30:00Z" },
+            { id: "msg-3", sender: "admin", text: "We are looking into this and will get back to you shortly.", timestamp: "2024-07-14T15:00:00Z" }
+        ]
+    },
+    {
+        id: "TKT-003",
+        subject: "Query about Music Fest timings",
+        studentName: "Sam Wilson",
+        studentId: "student-sam-wilson",
+        status: "Closed",
+        lastUpdate: "2024-07-13T18:00:00Z",
+        messages: [
+            { id: "msg-4", sender: "student", text: "Could you please confirm the start and end times for the Campus Music Fest? The poster has conflicting information.", timestamp: "2024-07-13T17:45:00Z" },
+            { id: "msg-5", sender: "admin", text: "The event starts at 5:00 PM and will conclude by 10:00 PM. The information has been updated on the event page.", timestamp: "2024-07-13T18:00:00Z" }
+        ]
+    },
 ];
 
 
