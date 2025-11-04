@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal } from "lucide-react"
 import { useEffect, useState, useMemo } from "react"
+import { useSearchParams } from "next/navigation"
 
 type Student = {
     id: string;
@@ -30,15 +31,10 @@ type Student = {
     attendedEvents: number;
 }
 
-export default function AdminStudentsPage({
-    searchParams,
-  }: {
-    searchParams?: {
-      query?: string;
-    };
-  }) {
+export default function AdminStudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
-  const query = searchParams?.query || '';
+  const searchParams = useSearchParams();
+  const query = searchParams.get('query') || '';
 
 
   useEffect(() => {
