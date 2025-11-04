@@ -20,7 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, UploadCloud, CheckCircle, XCircle, Users, Copy, Edit, Trash2 } from "lucide-react"
+import { MoreHorizontal, UploadCloud, CheckCircle, XCircle, Users, Copy, Edit, Trash2, Search } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
 import type { events as eventType } from "@/lib/data"
@@ -30,6 +30,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import * as XLSX from "xlsx"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 type Event = (typeof eventType)[number] & { brochure?: string | null; participants?: any[] };
 
@@ -44,6 +45,7 @@ export default function AdminEventsPage() {
   const [uploadParticipantsOpen, setUploadParticipantsOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [participantFile, setParticipantFile] = useState<File | null>(null);
+  const [participantSearch, setParticipantSearch] = useState('');
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -60,6 +62,19 @@ export default function AdminEventsPage() {
       event.title.toLowerCase().includes(query.toLowerCase())
     );
   }, [events, query]);
+  
+  const filteredParticipants = useMemo(() => {
+    if (!selectedEvent?.participants) return [];
+    if (!participantSearch) return selectedEvent.participants;
+
+    return selectedEvent.participants.filter(participant => {
+        const registrationNumber = participant['Reg No']?.toString().toLowerCase() || '';
+        const email = participant['Email']?.toString().toLowerCase() || '';
+        const searchTerm = participantSearch.toLowerCase();
+        return registrationNumber.includes(searchTerm) || email.includes(searchTerm);
+    });
+  }, [selectedEvent, participantSearch]);
+
 
   const handleOpenDeleteDialog = (event: Event) => {
     setSelectedEvent(event);
@@ -102,6 +117,7 @@ export default function AdminEventsPage() {
 
   const handleViewParticipants = (event: Event) => {
     setSelectedEvent(event);
+    setParticipantSearch('');
     setViewParticipantsOpen(true);
   }
   
@@ -155,6 +171,10 @@ export default function AdminEventsPage() {
     reader.readAsBinaryString(participantFile);
   };
 
+  const participantTableHeaders = useMemo(() => {
+    if (!selectedEvent?.participants || selectedEvent.participants.length === 0) return [];
+    return Object.keys(selectedEvent.participants[0]);
+  }, [selectedEvent]);
 
   return (
     <>
@@ -289,23 +309,51 @@ export default function AdminEventsPage() {
     
     {selectedEvent && (
         <Dialog open={viewParticipantsOpen} onOpenChange={setViewParticipantsOpen}>
-            <DialogContent>
+            <DialogContent className="sm:max-w-4xl">
                 <DialogHeader>
                     <DialogTitle>Participants for {selectedEvent.title}</DialogTitle>
                     <DialogDescription>
                         A total of {selectedEvent.registrations} participants have registered for this event.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="py-4">
-                  {(selectedEvent.participants && selectedEvent.participants.length > 0) ? (
-                    <ul className="space-y-2 h-64 overflow-y-auto">
-                        {selectedEvent.participants.map((participant: any, i: number) => (
-                            <li key={i} className="text-sm">{participant.email || `participant${i+1}@example.com`}</li>
-                        ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-muted-foreground text-center">No participants have registered yet.</p>
-                  )}
+                <div className="py-4 space-y-4">
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search by Registration No. or Email..."
+                            value={participantSearch}
+                            onChange={(e) => setParticipantSearch(e.target.value)}
+                            className="pl-8"
+                        />
+                    </div>
+                    <ScrollArea className="h-72 w-full rounded-md border">
+                        <Table>
+                            <TableHeader className="sticky top-0 bg-background">
+                                <TableRow>
+                                    {participantTableHeaders.map(header => (
+                                        <TableHead key={header}>{header}</TableHead>
+                                    ))}
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {filteredParticipants.length > 0 ? (
+                                    filteredParticipants.map((participant, index) => (
+                                        <TableRow key={index}>
+                                            {participantTableHeaders.map(header => (
+                                                <TableCell key={header}>{participant[header]}</TableCell>
+                                            ))}
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={participantTableHeaders.length} className="h-24 text-center">
+                                            No participants found.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </ScrollArea>
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setViewParticipantsOpen(false)}>Close</Button>
@@ -337,3 +385,5 @@ export default function AdminEventsPage() {
     </>
   )
 }
+
+    
