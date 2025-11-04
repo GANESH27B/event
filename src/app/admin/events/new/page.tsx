@@ -99,6 +99,7 @@ export default function NewEventPage() {
         eventManager: "Admin", // Assuming admin creates it
         registrations: 0,
         status: 'Published',
+        brochure: data.eventBrochure?.[0]?.name || null,
         image: {
             id: `event-${Math.random()}`,
             description: 'A placeholder for the event image',
@@ -354,5 +355,3 @@ export default function NewEventPage() {
     </Form>
   )
 }
-
-    

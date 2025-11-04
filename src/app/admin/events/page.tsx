@@ -20,12 +20,12 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, UploadCloud } from "lucide-react"
+import { MoreHorizontal, UploadCloud, CheckCircle, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import type { events as eventType } from "@/lib/data"
 
-type Event = (typeof eventType)[number];
+type Event = (typeof eventType)[number] & { brochure?: string | null };
 
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -70,6 +70,7 @@ export default function AdminEventsPage() {
               <TableHead className="hidden md:table-cell">
                 Registrations
               </TableHead>
+              <TableHead className="hidden md:table-cell">Brochure</TableHead>
               <TableHead className="hidden md:table-cell">Date</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
@@ -103,6 +104,9 @@ export default function AdminEventsPage() {
                   <TableCell className="hidden md:table-cell">
                     {event.registrations}
                   </TableCell>
+                   <TableCell className="hidden md:table-cell">
+                    {event.brochure ? <CheckCircle className="h-5 w-5 text-green-500" /> : <XCircle className="h-5 w-5 text-red-500" />}
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {new Date(event.date).toLocaleDateString()}
                   </TableCell>
@@ -130,7 +134,7 @@ export default function AdminEventsPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={8} className="h-24 text-center">
+                <TableCell colSpan={9} className="h-24 text-center">
                   No events found.
                 </TableCell>
               </TableRow>
@@ -141,5 +145,3 @@ export default function AdminEventsPage() {
     </Card>
   )
 }
-
-    
