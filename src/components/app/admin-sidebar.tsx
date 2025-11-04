@@ -31,6 +31,7 @@ const menuItems = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/students", label: "Students", icon: GraduationCap },
   { href: "/admin/support", label: "Analytics", icon: PieChart },
+  { href: "/admin/support", label: "Support", icon: LifeBuoy },
 ]
 
 export function AdminSidebar() {
