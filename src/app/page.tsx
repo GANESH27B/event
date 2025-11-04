@@ -20,10 +20,10 @@ export default function Home() {
           <div className="flex-1" />
           <div className="flex items-center gap-4">
              <Button asChild variant="ghost">
-              <Link href="/login/student">Student Login</Link>
+              <Link href="/login">Login</Link>
             </Button>
             <Button asChild>
-              <Link href="/login/admin">Portal Login <ArrowRight className="ml-2" /></Link>
+              <Link href="/login">Sign Up <ArrowRight className="ml-2" /></Link>
             </Button>
           </div>
         </div>
@@ -42,10 +42,10 @@ export default function Home() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
                   <Button asChild size="lg">
-                    <Link href="/login/student">Explore Events</Link>
+                    <Link href="/student/events">Explore Events</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/login/admin">Manage Events</Link>
+                    <Link href="/login">Get Started</Link>
                   </Button>
                 </div>
               </div>
@@ -94,29 +94,40 @@ export default function Home() {
         <section id="roles" className="py-16 md:py-24 bg-background">
             <div className="container">
                 <div className="text-center mb-12">
-                    <h2 className="text-3xl font-headline font-bold">Portals for Every Role</h2>
-                    <p className="text-muted-foreground mt-2">Dedicated dashboards for seamless event coordination.</p>
+                    <h2 className="text-3xl font-headline font-bold">A Platform Built For You</h2>
+                    <p className="text-muted-foreground mt-2">Whether you're an admin, an event manager, or a student, we've got you covered.</p>
                 </div>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
                     <Card className="hover:shadow-primary/10 hover:shadow-lg transition-shadow duration-300">
                         <CardHeader>
-                            <CardTitle>For Administrators</CardTitle>
+                            <CardTitle>Administrators</CardTitle>
                             <CardDescription>Oversee all events, manage users, and access system-wide analytics for comprehensive control.</CardDescription>
                         </CardHeader>
                         <CardFooter>
                             <Button asChild variant="outline" className="w-full">
-                                <Link href="/login/admin">Admin Login <ArrowRight className="ml-2" /></Link>
+                                <Link href="/login">Admin Portal <ArrowRight className="ml-2" /></Link>
                             </Button>
                         </CardFooter>
                     </Card>
                     <Card className="hover:shadow-primary/10 hover:shadow-lg transition-shadow duration-300">
                         <CardHeader>
-                            <CardTitle>For Event Managers</CardTitle>
+                            <CardTitle>Event Managers</CardTitle>
                             <CardDescription>Create new events, track registrations, and manage participant data with ease.</CardDescription>
                         </CardHeader>
                         <CardFooter>
                             <Button asChild variant="outline" className="w-full">
-                                <Link href="/login/event-manager">Manager Login <ArrowRight className="ml-2" /></Link>
+                                <Link href="/login">Manager Portal <ArrowRight className="ml-2" /></Link>
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                    <Card className="md:col-span-2 lg:col-span-1 hover:shadow-primary/10 hover:shadow-lg transition-shadow duration-300">
+                        <CardHeader>
+                            <CardTitle>Students</CardTitle>
+                            <CardDescription>Discover events, register in one click, and track your participation history and achievements.</CardDescription>
+                        </CardHeader>
+                        <CardFooter>
+                            <Button asChild variant="outline" className="w-full">
+                                <Link href="/login">Student Portal <ArrowRight className="ml-2" /></Link>
                             </Button>
                         </CardFooter>
                     </Card>
