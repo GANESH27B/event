@@ -66,6 +66,7 @@ export default function NewEventPage() {
     defaultValues: {
         eventTitle: "",
         eventDescription: "",
+        eventDate: undefined,
         eventTime: "",
         location: "",
         capacity: 100,
@@ -82,7 +83,33 @@ export default function NewEventPage() {
   })
 
   function onSubmit(data: EventFormValues) {
-    console.log(data)
+    const newEvent = {
+        id: new Date().toISOString(),
+        title: data.eventTitle,
+        description: data.eventDescription,
+        date: data.eventDate.toISOString(),
+        time: data.eventTime,
+        location: data.location,
+        capacity: data.capacity,
+        category: data.eventCategory,
+        organizers: data.eventOrganizers,
+        inChargeName: data.inChargeName,
+        inChargeEmail: data.inChargeEmail,
+        inChargeContact: data.contactNumber,
+        eventManager: "Admin", // Assuming admin creates it
+        registrations: 0,
+        status: 'Published',
+        image: {
+            id: `event-${Math.random()}`,
+            description: 'A placeholder for the event image',
+            imageUrl: 'https://picsum.photos/seed/picsum/600/400',
+            imageHint: 'event image'
+        }
+    };
+    
+    const existingEvents = JSON.parse(localStorage.getItem('events') || '[]');
+    localStorage.setItem('events', JSON.stringify([...existingEvents, newEvent]));
+
     toast({
       title: "Event Created Successfully!",
       description: `${data.eventTitle} has been added to the system.`,
@@ -327,3 +354,5 @@ export default function NewEventPage() {
     </Form>
   )
 }
+
+    

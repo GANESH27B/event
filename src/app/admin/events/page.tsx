@@ -1,3 +1,6 @@
+
+"use client"
+
 import Image from "next/image"
 import {
   Table,
@@ -18,10 +21,28 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, UploadCloud } from "lucide-react"
-import { events } from "@/lib/data"
 import Link from "next/link"
+import { useEffect, useState } from "react"
+import type { events as eventType } from "@/lib/data"
+
+type Event = (typeof eventType)[number];
 
 export default function AdminEventsPage() {
+  const [events, setEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    const storedEvents = localStorage.getItem('events');
+    if (storedEvents) {
+      setEvents(JSON.parse(storedEvents));
+    }
+  }, []);
+
+  const deleteEvent = (eventId: string) => {
+    const updatedEvents = events.filter(event => event.id !== eventId);
+    setEvents(updatedEvents);
+    localStorage.setItem('events', JSON.stringify(updatedEvents));
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -56,59 +77,69 @@ export default function AdminEventsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {events.map((event) => (
-              <TableRow key={event.id}>
-                <TableCell className="hidden sm:table-cell">
-                  <Image
-                    alt={event.title}
-                    className="aspect-square rounded-md object-cover"
-                    data-ai-hint={event.image.imageHint}
-                    height="64"
-                    src={event.image.imageUrl}
-                    width="64"
-                  />
-                </TableCell>
-                <TableCell className="font-medium">{event.title}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{event.category}</Badge>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  {event.eventManager}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={event.status === 'Published' ? 'default' : 'secondary'}>{event.status}</Badge>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  {event.registrations}
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  {new Date(event.date).toLocaleDateString()}
-                </TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                      <DropdownMenuItem>
-                        <UploadCloud className="mr-2 h-4 w-4" />
-                        Upload Participants
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+            {events.length > 0 ? (
+              events.map((event) => (
+                <TableRow key={event.id}>
+                  <TableCell className="hidden sm:table-cell">
+                    <Image
+                      alt={event.title}
+                      className="aspect-square rounded-md object-cover"
+                      data-ai-hint={event.image.imageHint}
+                      height="64"
+                      src={event.image.imageUrl}
+                      width="64"
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">{event.title}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{event.category}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {event.eventManager}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={event.status === 'Published' ? 'default' : 'secondary'}>{event.status}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {event.registrations}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {new Date(event.date).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <UploadCloud className="mr-2 h-4 w-4" />
+                          Upload Participants
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-red-600" onClick={() => deleteEvent(event.id)}>Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={8} className="h-24 text-center">
+                  No events found.
                 </TableCell>
               </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </CardContent>
     </Card>
   )
 }
+
+    
