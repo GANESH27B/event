@@ -19,10 +19,11 @@ export default function BrowseEventsPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
+    
+    const query = searchParams.get('query') || '';
+    const [searchQuery, setSearchQuery] = useState(query);
     const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
     const [selectedDate, setSelectedDate] = useState(searchParams.get('date') || '');
-
-    const query = searchParams.get('query') || '';
 
     useEffect(() => {
         const storedEvents = localStorage.getItem('events');
@@ -34,6 +35,12 @@ export default function BrowseEventsPage() {
             setEvents(initialEvents);
         }
     }, []);
+    
+    useEffect(() => {
+        setSearchQuery(searchParams.get('query') || '');
+        setSelectedCategory(searchParams.get('category') || 'all');
+        setSelectedDate(searchParams.get('date') || '');
+    }, [searchParams]);
 
     const filteredEvents = useMemo(() => {
         return events.filter(event => {
@@ -45,7 +52,6 @@ export default function BrowseEventsPage() {
     }, [events, query, selectedCategory, selectedDate]);
 
     const handleCategoryChange = (value: string) => {
-        setSelectedCategory(value);
         const params = new URLSearchParams(searchParams);
         if (value === 'all') {
             params.delete('category');
@@ -56,7 +62,6 @@ export default function BrowseEventsPage() {
     }
 
     const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setSelectedDate(e.target.value);
         const params = new URLSearchParams(searchParams);
         if (e.target.value) {
             params.set('date', e.target.value);
