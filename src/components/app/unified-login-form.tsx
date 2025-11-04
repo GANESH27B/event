@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
+import { users as defaultUsers, students as defaultStudents } from '@/lib/data';
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -69,9 +70,20 @@ export function UnifiedLoginForm() {
 
 
   function onLogin(values: z.infer<typeof loginSchema>) {
-    const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
-    const storedStudents = JSON.parse(localStorage.getItem('students') || '[]');
+    const storedUsersString = localStorage.getItem('users');
+    const storedStudentsString = localStorage.getItem('students');
     
+    // Initialize with default data if localStorage is empty
+    const storedUsers = storedUsersString ? JSON.parse(storedUsersString) : defaultUsers;
+    const storedStudents = storedStudentsString ? JSON.parse(storedStudentsString) : defaultStudents;
+
+    if (!storedUsersString) {
+        localStorage.setItem('users', JSON.stringify(defaultUsers));
+    }
+    if (!storedStudentsString) {
+        localStorage.setItem('students', JSON.stringify(defaultStudents));
+    }
+
     const allUsers = [...storedUsers, ...storedStudents];
     const account = allUsers.find((u: any) => u.email === values.email);
 
@@ -80,12 +92,19 @@ export function UnifiedLoginForm() {
         window.dispatchEvent(new CustomEvent('userLoggedIn'));
 
         toast({ title: "Login Successful!", description: `Welcome back, ${account.name}!` });
-        if (account.role === 'Administrator') {
-            router.push('/admin/dashboard');
-        } else if (account.role === 'Event Manager') {
-            router.push('/event-manager/dashboard');
-        } else {
-            router.push('/student/dashboard');
+
+        switch (account.role) {
+            case 'Administrator':
+                router.push('/admin/dashboard');
+                break;
+            case 'Event Manager':
+                router.push('/event-manager/dashboard');
+                break;
+            case 'student':
+                router.push('/student/dashboard');
+                break;
+            default:
+                router.push('/');
         }
     } else {
         toast({ variant: "destructive", title: "Login Failed", description: "No account found with that email. Please sign up." });
