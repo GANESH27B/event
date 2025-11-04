@@ -1,12 +1,45 @@
+
+"use client"
+
+import { useState, useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { studentMyEvents } from "@/lib/data"
+import type { events as eventType } from "@/lib/data"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 
+type Event = (typeof eventType)[0] & { certificate?: boolean };
+
 export default function MyEventsPage() {
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+  const [pastEvents, setPastEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    // Hardcoded student ID for now
+    const studentId = "student-alex-johnson";
+    
+    const allEventsString = localStorage.getItem('events');
+    const allEvents: Event[] = allEventsString ? JSON.parse(allEventsString) : [];
+
+    const registeredEventIdsString = localStorage.getItem(`registrations_${studentId}`);
+    const registeredEventIds: string[] = registeredEventIdsString ? JSON.parse(registeredEventIdsString) : [];
+
+    const registeredEvents = allEvents.filter(event => registeredEventIds.includes(event.id));
+
+    const now = new Date();
+    
+    const upcoming = registeredEvents.filter(event => new Date(event.date) >= now);
+    // Hardcoding certificate for some past events for demo
+    const past = registeredEvents.filter(event => new Date(event.date) < now)
+        .map((e, i) => ({ ...e, certificate: i % 2 === 0 })); 
+
+    setUpcomingEvents(upcoming);
+    setPastEvents(past);
+
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -25,8 +58,8 @@ export default function MyEventsPage() {
               <CardDescription>Events you are registered for.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {studentMyEvents.upcoming.length > 0 ? (
-                studentMyEvents.upcoming.map((event) => (
+              {upcomingEvents.length > 0 ? (
+                upcomingEvents.map((event) => (
                   <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
                     {event.image && (
                       <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2]" />
@@ -53,8 +86,8 @@ export default function MyEventsPage() {
               <CardDescription>Events you have attended.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {studentMyEvents.past.length > 0 ? (
-                studentMyEvents.past.map((event) => (
+              {pastEvents.length > 0 ? (
+                pastEvents.map((event) => (
                   <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
                     {event.image && (
                       <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2] opacity-70" />

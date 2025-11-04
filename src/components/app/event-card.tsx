@@ -1,3 +1,6 @@
+
+"use client"
+
 import Image from "next/image"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -5,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Calendar, MapPin, UserPlus } from "lucide-react"
 import type { events as eventType } from "@/lib/data"
 import { useToast } from "@/hooks/use-toast"
+import { useState, useEffect } from "react"
 
 type Event = (typeof eventType)[0];
 
@@ -14,8 +18,32 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const { toast } = useToast()
+  const [isRegistered, setIsRegistered] = useState(false);
+  
+  // Hardcoded student ID for now
+  const studentId = "student-alex-johnson"; 
+
+  useEffect(() => {
+    const registrations = JSON.parse(localStorage.getItem(`registrations_${studentId}`) || '[]');
+    setIsRegistered(registrations.includes(event.id));
+  }, [event.id, studentId]);
 
   const handleRegister = () => {
+    const registrations = JSON.parse(localStorage.getItem(`registrations_${studentId}`) || '[]');
+    
+    if (isRegistered) {
+      toast({
+        variant: "default",
+        title: "Already Registered",
+        description: `You are already registered for ${event.title}.`,
+      })
+      return;
+    }
+
+    const updatedRegistrations = [...registrations, event.id];
+    localStorage.setItem(`registrations_${studentId}`, JSON.stringify(updatedRegistrations));
+    setIsRegistered(true);
+
     toast({
       title: "Registration Successful!",
       description: `You have successfully registered for ${event.title}.`,
@@ -52,9 +80,9 @@ export function EventCard({ event }: EventCardProps) {
             <MapPin className="h-4 w-4 mr-2" />
             <span>{event.location}</span>
         </div>
-        <Button className="w-full" onClick={handleRegister}>
+        <Button className="w-full" onClick={handleRegister} disabled={isRegistered}>
           <UserPlus className="mr-2 h-4 w-4" />
-          Register
+          {isRegistered ? 'Registered' : 'Register'}
         </Button>
       </CardFooter>
     </Card>

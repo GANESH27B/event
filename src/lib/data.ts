@@ -1,4 +1,5 @@
 
+
 import type { ImagePlaceholder } from './placeholder-images';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -153,11 +154,13 @@ export const events: Event[] = [
 ];
 
 export const users: { id: string, name: string, email: string, role: string, lastLogin: string }[] = [
-    { id: "1", name: "Admin User", email: "admin@gmail.com", role: "Administrator", lastLogin: "2024-07-10" },
-    { id: "2", name: "Event Manager", email: "manager@gmail.com", role: "Event Manager", lastLogin: "2024-07-11" },
+    { id: "user-admin", name: "Admin User", email: "admin@gmail.com", role: "Administrator", lastLogin: "2024-07-10" },
+    { id: "user-manager", name: "Event Manager", email: "manager@gmail.com", role: "Event Manager", lastLogin: "2024-07-11" },
 ];
 
-export const students: { id: string, name: string, email: string, department: string, registeredEvents: number, attendedEvents: number }[] = [];
+export const students: { id: string, name: string, email: string, registrationNumber: string, department: string, registeredEvents: number, attendedEvents: number }[] = [
+    { id: "student-alex-johnson", name: "Alex Johnson", email: "alex.j@student.edu", registrationNumber: "2100030123", department: 'Computer Science', registeredEvents: 0, attendedEvents: 0 }
+];
 
 export const supportTickets: { id: string, subject: string, description: string, student: string, status: "Open" | "In Progress" | "Closed", lastUpdate: string }[] = [
     { id: "TKT-001", subject: "Unable to register for 'Introduction to AI'", description: "I am trying to register for the 'Introduction to AI' workshop, but I keep getting an error message. Can you please help?", student: "Alex Johnson", status: "Open", lastUpdate: "2024-07-15T10:00:00Z" },
