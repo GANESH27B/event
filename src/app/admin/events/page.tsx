@@ -24,18 +24,14 @@ import { MoreHorizontal, UploadCloud, CheckCircle, XCircle } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
 import type { events as eventType } from "@/lib/data"
+import { useSearchParams } from "next/navigation"
 
 type Event = (typeof eventType)[number] & { brochure?: string | null };
 
-export default function AdminEventsPage({
-    searchParams,
-  }: {
-    searchParams?: {
-      query?: string;
-    };
-  }) {
+export default function AdminEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
-  const query = searchParams?.query || '';
+  const searchParams = useSearchParams();
+  const query = searchParams.get('query') || '';
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
