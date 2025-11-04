@@ -25,18 +25,24 @@ export default function MyEventsPage() {
               <CardDescription>Events you are registered for.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {studentMyEvents.upcoming.map((event) => (
-                <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
-                  <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2]" />
-                  <div className="flex-grow">
-                    <h3 className="font-semibold">{event.title}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {new Date(event.date).toLocaleDateString()} at {event.time}
-                    </p>
+              {studentMyEvents.upcoming.length > 0 ? (
+                studentMyEvents.upcoming.map((event) => (
+                  <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
+                    {event.image && (
+                      <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2]" />
+                    )}
+                    <div className="flex-grow">
+                      <h3 className="font-semibold">{event.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {new Date(event.date).toLocaleDateString()} at {event.time}
+                      </p>
+                    </div>
+                    <Badge variant="secondary">{event.category}</Badge>
                   </div>
-                  <Badge variant="secondary">{event.category}</Badge>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center">You have no upcoming events.</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -47,23 +53,29 @@ export default function MyEventsPage() {
               <CardDescription>Events you have attended.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {studentMyEvents.past.map((event) => (
-                <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
-                  <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2] opacity-70" />
-                  <div className="flex-grow">
-                    <h3 className="font-semibold">{event.title}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Attended on {new Date(event.date).toLocaleDateString()}
-                    </p>
+              {studentMyEvents.past.length > 0 ? (
+                studentMyEvents.past.map((event) => (
+                  <div key={event.id} className="border p-4 rounded-lg flex flex-col md:flex-row gap-4 items-center">
+                    {event.image && (
+                      <Image src={event.image.imageUrl} alt={event.title} data-ai-hint={event.image.imageHint} width={120} height={80} className="rounded-md object-cover aspect-[3/2] opacity-70" />
+                    )}
+                    <div className="flex-grow">
+                      <h3 className="font-semibold">{event.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Attended on {new Date(event.date).toLocaleDateString()}
+                      </p>
+                    </div>
+                    {event.certificate && (
+                      <Button variant="outline" size="sm">
+                        <Download className="mr-2 h-4 w-4" />
+                        Certificate
+                      </Button>
+                    )}
                   </div>
-                  {event.certificate && (
-                    <Button variant="outline" size="sm">
-                      <Download className="mr-2 h-4 w-4" />
-                      Certificate
-                    </Button>
-                  )}
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center">You have not attended any events yet.</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

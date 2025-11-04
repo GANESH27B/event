@@ -25,14 +25,16 @@ export function EventCard({ event }: EventCardProps) {
   return (
     <Card className="flex flex-col">
       <CardHeader className="p-0">
-        <Image
-          src={event.image.imageUrl}
-          alt={event.title}
-          data-ai-hint={event.image.imageHint}
-          width={600}
-          height={400}
-          className="rounded-t-lg object-cover aspect-[3/2]"
-        />
+        {event.image && (
+            <Image
+            src={event.image.imageUrl}
+            alt={event.title}
+            data-ai-hint={event.image.imageHint}
+            width={600}
+            height={400}
+            className="rounded-t-lg object-cover aspect-[3/2]"
+            />
+        )}
       </CardHeader>
       <CardContent className="p-4 flex-grow space-y-2">
         <div className="flex justify-between items-center">
