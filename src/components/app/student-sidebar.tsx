@@ -15,6 +15,8 @@ import {
   LifeBuoy,
   LogOut,
   Settings,
+  History,
+  User,
 } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
@@ -24,7 +26,9 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 const menuItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/student/events", label: "Browse Events", icon: Ticket },
-  { href: "/student/calendar", label: "Calendar", icon: Calendar },
+  { href: "/student/my-events", label: "My Events", icon: Calendar },
+  { href: "/student/my-activity", label: "My Activity", icon: History },
+  { href: "/student/profile", label: "My Profile", icon: User },
   { href: "/student/support", label: "Support", icon: LifeBuoy },
 ]
 
