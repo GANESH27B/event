@@ -21,11 +21,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { MoreHorizontal } from "lucide-react"
 import { useEffect, useState, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
+import { SearchInput } from "@/components/app/search-input"
 
 type Student = {
     id: string;
     name: string;
     email: string;
+    registrationNumber: string;
     department: string;
     registeredEvents: number;
     attendedEvents: number;
@@ -49,7 +51,8 @@ export default function AdminStudentsPage() {
       return students;
     }
     return students.filter((student) =>
-      student.name.toLowerCase().includes(query.toLowerCase())
+      student.name.toLowerCase().includes(query.toLowerCase()) ||
+      (student.registrationNumber && student.registrationNumber.toString().toLowerCase().includes(query.toLowerCase()))
     );
   }, [students, query]);
 
@@ -58,12 +61,16 @@ export default function AdminStudentsPage() {
       <CardHeader>
         <CardTitle>Students</CardTitle>
         <CardDescription>View student profiles and participation history.</CardDescription>
+        <div className="pt-4">
+            <SearchInput placeholder="Search by name or registration no..." />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
+              <TableHead>Registration No.</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Department</TableHead>
               <TableHead className="text-center">Registered</TableHead>
@@ -78,6 +85,7 @@ export default function AdminStudentsPage() {
                 filteredStudents.map((student) => (
                 <TableRow key={student.id}>
                     <TableCell className="font-medium">{student.name}</TableCell>
+                    <TableCell>{student.registrationNumber}</TableCell>
                     <TableCell>{student.email}</TableCell>
                     <TableCell>{student.department}</TableCell>
                     <TableCell className="text-center">{student.registeredEvents}</TableCell>
@@ -102,7 +110,7 @@ export default function AdminStudentsPage() {
                 ))
             ) : (
                 <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
+                    <TableCell colSpan={7} className="h-24 text-center">
                     No students found.
                     </TableCell>
                 </TableRow>

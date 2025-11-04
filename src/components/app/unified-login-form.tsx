@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,6 +33,7 @@ const signupSchema = z.object({
     email: z.string().email(),
     password: z.string().min(6, { message: "Password must be at least 6 characters." }),
     name: z.string().min(2, "Name is required."),
+    registrationNumber: z.string().optional(),
 }).refine(data => {
     if (data.role === 'student' && !data.email.endsWith('@klu.ac.in')) {
         return false;
@@ -43,6 +45,14 @@ const signupSchema = z.object({
 }, {
     message: "Please use your designated institutional email. Students must use @klu.ac.in. Admins and Managers must use @gmail.com.",
     path: ["email"],
+}).refine(data => {
+    if (data.role === 'student' && !data.registrationNumber) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Registration number is required for students.",
+    path: ["registrationNumber"],
 });
 
 
@@ -96,6 +106,7 @@ export function UnifiedLoginForm() {
             id: new Date().toISOString(),
             name: values.name,
             email: values.email,
+            registrationNumber: values.registrationNumber || values.email.split('@')[0],
             department: 'Not Assigned',
             registeredEvents: 0,
             attendedEvents: 0,
@@ -191,6 +202,15 @@ export function UnifiedLoginForm() {
                   <FormMessage />
                 </FormItem>
               )} />
+               {signupForm.watch('role') === 'student' && (
+                 <FormField control={signupForm.control} name="registrationNumber" render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Registration Number</FormLabel>
+                    <FormControl><Input placeholder="e.g., 2100030123" {...field} /></FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )} />
+               )}
               <FormField control={signupForm.control} name="email" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
