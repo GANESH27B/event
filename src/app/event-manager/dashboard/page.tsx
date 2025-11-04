@@ -7,11 +7,17 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Pie, PieChar
 
 export default function EventManagerDashboardPage() {
   // NOTE: Using admin data as a placeholder for event manager
+  const eventManagerStats = [
+      { title: "Total Events by Manager", value: "28", change: "+5", icon: "CalendarCheck" },
+      { title: "Active Users", value: "350", change: "+50", icon: "Users" },
+      { title: "Total Registrations", value: "7,540", change: "+4.2%", icon: "ClipboardList" },
+  ];
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-headline font-bold">Event Manager Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {adminDashboardStats.slice(0, 2).map((stat) => (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {eventManagerStats.map((stat) => (
           <StatsCard
             key={stat.title}
             title={stat.title}
@@ -20,21 +26,12 @@ export default function EventManagerDashboardPage() {
             icon={stat.icon as any}
           />
         ))}
-         <StatsCard
-            title="Your Events"
-            value="5"
-            icon={"Ticket"}
-          />
-        <StatsCard
-            title="Total Registrations"
-            value="2,150"
-            icon={"Users"}
-          />
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle>Event Participation Trends</CardTitle>
+            <CardDescription>Trends for events conducted by managers.</CardDescription>
           </CardHeader>
           <CardContent className="pl-2">
             <ResponsiveContainer width="100%" height={350}>
@@ -69,7 +66,7 @@ export default function EventManagerDashboardPage() {
           <CardHeader>
             <CardTitle>Category Distribution</CardTitle>
             <CardDescription>
-              Distribution of your created events by category.
+              Distribution of events by category for managers.
             </CardDescription>
           </CardHeader>
           <CardContent>
