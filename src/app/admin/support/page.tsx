@@ -22,11 +22,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreHorizontal } from "lucide-react"
 import { useEffect, useState } from "react"
 import { supportTickets as initialTickets } from "@/lib/data"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/hooks/use-toast"
+import { Label } from "@/components/ui/label"
+
 
 type Ticket = typeof initialTickets[0];
 
 export default function AdminSupportPage() {
     const [tickets, setTickets] = useState<Ticket[]>([]);
+    const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         setTickets(initialTickets);
@@ -51,6 +59,23 @@ export default function AdminSupportPage() {
                 ticket.id === ticketId ? { ...ticket, status: newStatus, lastUpdate: new Date().toISOString() } : ticket
             )
         );
+    }
+    
+    const handleViewDetails = (ticket: Ticket) => {
+        setSelectedTicket(ticket);
+        setIsDialogOpen(true);
+    }
+
+    const handleSendReply = () => {
+        if (selectedTicket) {
+            updateTicketStatus(selectedTicket.id, "Closed");
+            toast({
+                title: "Reply Sent",
+                description: `Your reply to ticket #${selectedTicket.id} has been sent.`,
+            });
+            setIsDialogOpen(false);
+            setSelectedTicket(null);
+        }
     }
 
   return (
@@ -94,7 +119,7 @@ export default function AdminSupportPage() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem>View Details</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>View Details</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Update Status</DropdownMenuLabel>
                             <DropdownMenuRadioGroup value={ticket.status} onValueChange={(value) => updateTicketStatus(ticket.id, value as any)}>
@@ -118,6 +143,33 @@ export default function AdminSupportPage() {
             </Table>
         </CardContent>
         </Card>
+
+        {selectedTicket && (
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogContent className="sm:max-w-[625px]">
+                    <DialogHeader>
+                        <DialogTitle>Ticket Details: {selectedTicket.subject}</DialogTitle>
+                        <DialogDescription>
+                            From: {selectedTicket.student} | Status: <Badge variant={getStatusVariant(selectedTicket.status)}>{selectedTicket.status}</Badge>
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                           <p className="text-sm font-medium">Student's Message:</p>
+                           <p className="text-sm text-muted-foreground p-4 bg-muted rounded-md">{selectedTicket.description}</p>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="reply-message">Your Reply</Label>
+                            <Textarea id="reply-message" placeholder="Type your reply here..." rows={5} />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                        <Button onClick={handleSendReply}>Send Reply</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        )}
     </div>
   )
 }

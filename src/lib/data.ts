@@ -1,3 +1,4 @@
+
 import type { ImagePlaceholder } from './placeholder-images';
 import { PlaceHolderImages } from './placeholder-images';
 
@@ -158,10 +159,10 @@ export const users: { id: string, name: string, email: string, role: string, las
 
 export const students: { id: string, name: string, email: string, department: string, registeredEvents: number, attendedEvents: number }[] = [];
 
-export const supportTickets: { id: string, subject: string, student: string, status: "Open" | "In Progress" | "Closed", lastUpdate: string }[] = [
-    { id: "TKT-001", subject: "Unable to register for 'Introduction to AI'", student: "Alex Johnson", status: "Open", lastUpdate: "2024-07-15T10:00:00Z" },
-    { id: "TKT-002", subject: "Certificate not received for 'Art Workshop'", student: "Jane Doe", status: "In Progress", lastUpdate: "2024-07-14T14:30:00Z" },
-    { id: "TKT-003", subject: "Query about Music Fest timings", student: "Sam Wilson", status: "Closed", lastUpdate: "2024-07-13T18:00:00Z" },
+export const supportTickets: { id: string, subject: string, description: string, student: string, status: "Open" | "In Progress" | "Closed", lastUpdate: string }[] = [
+    { id: "TKT-001", subject: "Unable to register for 'Introduction to AI'", description: "I am trying to register for the 'Introduction to AI' workshop, but I keep getting an error message. Can you please help?", student: "Alex Johnson", status: "Open", lastUpdate: "2024-07-15T10:00:00Z" },
+    { id: "TKT-002", subject: "Certificate not received for 'Art Workshop'", description: "I attended the 'Abstract Art Workshop' last month but I haven't received my participation certificate yet.", student: "Jane Doe", status: "In Progress", lastUpdate: "2024-07-14T14:30:00Z" },
+    { id: "TKT-003", subject: "Query about Music Fest timings", description: "Could you please confirm the start and end times for the Campus Music Fest? The poster has conflicting information.", student: "Sam Wilson", status: "Closed", lastUpdate: "2024-07-13T18:00:00Z" },
 ];
 
 
