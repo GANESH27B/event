@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
+import { Button } from "../ui/button"
 
 const menuItems = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -82,10 +83,4 @@ export function AdminSidebar() {
       </SidebarFooter>
     </Sidebar>
   )
-}
-
-// Dummy Button component for sidebar, replace with your actual Button
-const Button = ({ children, asChild, ...props }: any) => {
-    if (asChild) return <div {...props}>{children}</div>
-    return <button {...props}>{children}</button>
 }
