@@ -111,6 +111,9 @@ export default function NewEventPage() {
         registrations: 0,
         status: 'Published',
         brochure: data.eventBrochure?.[0]?.name || null,
+        eventCoordinator: data.eventCoordinator,
+        facultyCoordinator: data.facultyCoordinator,
+        studentCoordinator: data.studentCoordinator,
         image: {
             id: `event-${Math.random()}`,
             description: 'A placeholder for the event image',

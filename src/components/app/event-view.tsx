@@ -6,12 +6,16 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Calendar, Clock, MapPin, Users, Tag, User, Mail, Phone, ArrowLeft, Building, CheckCircle } from "lucide-react"
+import { Calendar, Clock, MapPin, Users, Tag, User, Mail, Phone, ArrowLeft, Building, CheckCircle, UserCheck2, UserCog, UserSquare } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import type { events as eventType } from "@/lib/data"
 
-type Event = (typeof eventType)[number];
+type Event = (typeof eventType)[number] & {
+    eventCoordinator?: string;
+    facultyCoordinator?: string;
+    studentCoordinator?: string;
+};
 
 interface EventViewProps {
   eventId: string;
@@ -103,6 +107,35 @@ export function EventView({ eventId }: EventViewProps) {
                         <div>
                             <p className="font-semibold">Capacity</p>
                             <p className="text-muted-foreground">{event.capacity}</p>
+                        </div>
+                   </div>
+                </CardContent>
+            </Card>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Coordinators</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+                   <div className="flex items-center gap-3">
+                        <UserCog className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="font-semibold">Event Coordinator</p>
+                            <p className="text-muted-foreground">{event.eventCoordinator || "N/A"}</p>
+                        </div>
+                   </div>
+                   <div className="flex items-center gap-3">
+                        <UserCheck2 className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="font-semibold">Faculty Coordinator</p>
+                            <p className="text-muted-foreground">{event.facultyCoordinator || "N/A"}</p>
+                        </div>
+                   </div>
+                   <div className="flex items-center gap-3">
+                        <UserSquare className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                            <p className="font-semibold">Student Coordinator</p>
+                            <p className="text-muted-foreground">{event.studentCoordinator || "N/A"}</p>
                         </div>
                    </div>
                 </CardContent>
