@@ -2,7 +2,7 @@
 "use client"
 
 import { EventCard } from "@/components/app/event-card"
-import { events } from "@/lib/data"
+import { events as initialEvents } from "@/lib/data"
 import {
   Select,
   SelectContent,
@@ -11,10 +11,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
-import { useState, useMemo, ChangeEvent } from "react"
+import { useState, useMemo, ChangeEvent, useEffect } from "react"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 
 export default function BrowseEventsPage() {
+    const [events, setEvents] = useState<any[]>([]);
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
@@ -23,6 +24,17 @@ export default function BrowseEventsPage() {
 
     const query = searchParams.get('query') || '';
 
+    useEffect(() => {
+        const storedEvents = localStorage.getItem('events');
+        if (storedEvents) {
+            setEvents(JSON.parse(storedEvents));
+        } else {
+            // If no events in local storage, use initial data and set it
+            localStorage.setItem('events', JSON.stringify(initialEvents));
+            setEvents(initialEvents);
+        }
+    }, []);
+
     const filteredEvents = useMemo(() => {
         return events.filter(event => {
             const matchesQuery = query ? event.title.toLowerCase().includes(query.toLowerCase()) : true;
@@ -30,7 +42,7 @@ export default function BrowseEventsPage() {
             const matchesDate = selectedDate ? new Date(event.date).toDateString() === new Date(selectedDate).toDateString() : true;
             return matchesQuery && matchesCategory && matchesDate;
         });
-    }, [query, selectedCategory, selectedDate]);
+    }, [events, query, selectedCategory, selectedDate]);
 
     const handleCategoryChange = (value: string) => {
         setSelectedCategory(value);
@@ -95,9 +107,13 @@ export default function BrowseEventsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {filteredEvents.map((event) => (
-          <EventCard key={event.id} event={event} />
-        ))}
+        {filteredEvents.length > 0 ? (
+          filteredEvents.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))
+        ) : (
+          <p className="text-muted-foreground col-span-full text-center">No events found.</p>
+        )}
       </div>
     </div>
   )
