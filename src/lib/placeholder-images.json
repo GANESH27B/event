@@ -39,8 +39,8 @@
     {
       "id": "hero-image-1",
       "description": "A dynamic image of a crowd at a university event.",
-      "imageUrl": "https://images.unsplash.com/photo-1551471475-a50e9756e790?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxldmVudCUyMGNyb3dkfGVufDB8fHx8MTc2MjE2MTc1NHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "event crowd"
+      "imageUrl": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2070&auto=format&fit=crop",
+      "imageHint": "event hero"
     },
     {
       "id": "profile-avatar-1",
