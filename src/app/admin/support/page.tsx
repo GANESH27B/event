@@ -26,7 +26,11 @@ import { supportTickets as initialTickets } from "@/lib/data"
 type Ticket = typeof initialTickets[0];
 
 export default function AdminSupportPage() {
-    const [tickets, setTickets] = useState<Ticket[]>(initialTickets);
+    const [tickets, setTickets] = useState<Ticket[]>([]);
+
+    useEffect(() => {
+        setTickets(initialTickets);
+    }, []);
 
     const getStatusVariant = (status: string) => {
         switch (status) {
