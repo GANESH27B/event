@@ -30,17 +30,20 @@ export default function Home() {
       </header>
 
       <main className="flex-grow">
-        <section className="relative pt-20 pb-20 md:pt-32 md:pb-32">
-          <div className="container">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6 text-center md:text-left">
-                <h1 className="text-4xl md:text-6xl font-headline font-bold tracking-tighter">
+        <section className="relative py-24 md:py-32 lg:py-40">
+           <div
+            className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="container relative">
+            <div className="max-w-3xl mx-auto text-center">
+                <h1 className="text-4xl font-bold tracking-tighter font-headline sm:text-5xl md:text-6xl lg:text-7xl">
                   Effortless Event Management
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-xl mx-auto md:mx-0">
+                <p className="mt-6 text-lg text-muted-foreground md:text-xl">
                   From campus workshops to institutional seminars, EventFlow provides a centralized platform for seamless event organization, registration, and management.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                <div className="mt-8 flex justify-center gap-4">
                   <Button asChild size="lg">
                     <Link href="/student/events">Explore Events</Link>
                   </Button>
@@ -48,20 +51,20 @@ export default function Home() {
                     <Link href="/login">Get Started</Link>
                   </Button>
                 </div>
-              </div>
-              <div className="relative h-64 md:h-96 rounded-xl shadow-2xl">
+            </div>
+             <div className="relative mt-16 h-80 md:h-[450px] rounded-xl shadow-2xl overflow-hidden">
                 {heroImage && (
                   <Image
                     src={heroImage.imageUrl}
                     alt={heroImage.description}
                     data-ai-hint={heroImage.imageHint}
                     fill
-                    className="object-cover rounded-xl"
+                    className="object-cover"
                     priority
                   />
                 )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
               </div>
-            </div>
           </div>
         </section>
 
