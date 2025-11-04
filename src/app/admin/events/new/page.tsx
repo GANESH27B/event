@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -68,6 +69,7 @@ export default function NewEventPage() {
         eventTime: "",
         location: "",
         capacity: 100,
+        eventCategory: "",
         eventOrganizers: "",
         eventBrochure: undefined,
         inChargeName: "",
@@ -268,7 +270,7 @@ export default function NewEventPage() {
                                     <FormItem>
                                         <FormLabel>Event Brochure</FormLabel>
                                         <FormControl>
-                                            <>
+                                            <div>
                                                 <Input
                                                     type="file"
                                                     className="sr-only"
@@ -292,7 +294,7 @@ export default function NewEventPage() {
                                                         </div>
                                                     )}
                                                 </label>
-                                            </>
+                                            </div>
                                         </FormControl>
                                         {file && (
                                             <div className="flex items-center justify-between p-2 border rounded-md bg-muted/50">
