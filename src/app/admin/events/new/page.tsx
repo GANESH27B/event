@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -62,7 +63,18 @@ export default function NewEventPage() {
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
+        eventTitle: "",
+        eventDescription: "",
+        eventTime: "",
+        location: "",
         capacity: 100,
+        eventOrganizers: "",
+        inChargeName: "",
+        contactNumber: "",
+        inChargeEmail: "",
+        eventCoordinator: "",
+        facultyCoordinator: "",
+        studentCoordinator: "",
     }
   })
 
@@ -268,3 +280,5 @@ export default function NewEventPage() {
     </Form>
   )
 }
+
+    
