@@ -31,6 +31,7 @@ const signupSchema = z.object({
     role: z.enum(["student", "admin", "event-manager"]),
     email: z.string().email(),
     password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+    name: z.string().min(2, "Name is required."),
 }).refine(data => {
     if (data.role === 'student' && !data.email.endsWith('@klu.ac.in')) {
         return false;
@@ -61,7 +62,7 @@ export function UnifiedLoginForm() {
 
   const signupForm = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { role: "student", email: "", password: "" },
+    defaultValues: { role: "student", email: "", password: "", name: "" },
   })
 
   const forgotPasswordForm = useForm<z.infer<typeof forgotPasswordSchema>>({
@@ -90,9 +91,20 @@ export function UnifiedLoginForm() {
 
   function onSignup(values: z.infer<typeof signupSchema>) {
     console.log("Signup attempt:", values)
-    // Here you would integrate with Firebase Auth to create a user
+    if (values.role === 'student') {
+        const newStudent = {
+            id: new Date().toISOString(),
+            name: values.name,
+            email: values.email,
+            department: 'Not Assigned',
+            registeredEvents: 0,
+            attendedEvents: 0,
+        };
+        const existingStudents = JSON.parse(localStorage.getItem('students') || '[]');
+        localStorage.setItem('students', JSON.stringify([...existingStudents, newStudent]));
+    }
     toast({ title: "Account Created!", description: "Please check your email to verify your account." })
-    setAuthView("login") // Switch to login view after successful signup
+    setAuthView("login")
   }
 
   function onForgotPassword(values: z.infer<typeof forgotPasswordSchema>) {
@@ -105,10 +117,7 @@ export function UnifiedLoginForm() {
   }
   
   const handleGoogleSignIn = () => {
-    // Here you would trigger Firebase's Google Sign-In popup
     toast({ title: "Signing in with Google...", description: "Please wait."});
-    // On success, Firebase would redirect or you would handle the user session
-    // and redirect them to the appropriate dashboard.
     console.log("Google Sign-In clicked");
   }
 
@@ -175,6 +184,13 @@ export function UnifiedLoginForm() {
                         </FormItem>
                     )}
                 />
+              <FormField control={signupForm.control} name="name" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name</FormLabel>
+                  <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
               <FormField control={signupForm.control} name="email" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
