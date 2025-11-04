@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -21,7 +22,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
-import { users } from "@/lib/data"
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -34,17 +34,6 @@ const signupSchema = z.object({
     password: z.string().min(6, { message: "Password must be at least 6 characters." }),
     name: z.string().min(2, "Name is required."),
     registrationNumber: z.string().optional(),
-}).refine(data => {
-    if (data.role === 'student' && !data.email.endsWith('@klu.ac.in')) {
-        return false;
-    }
-    if ((data.role === 'admin' || data.role === 'event-manager') && !data.email.endsWith('@gmail.com')) {
-        return false;
-    }
-    return true;
-}, {
-    message: "Please use your designated institutional email. Students must use @klu.ac.in. Admins and Managers must use @gmail.com.",
-    path: ["email"],
 }).refine(data => {
     if (data.role === 'student' && !data.registrationNumber) {
         return false;
@@ -82,30 +71,37 @@ export function UnifiedLoginForm() {
 
 
   function onLogin(values: z.infer<typeof loginSchema>) {
-    console.log("Login attempt:", values)
-    const user = users.find(u => u.email === values.email);
+    const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
+    const storedStudents = JSON.parse(localStorage.getItem('students') || '[]');
+    
+    const allUsers = [...storedUsers, ...storedStudents];
+    const user = allUsers.find(u => u.email === values.email);
 
-    if (user && user.role === 'Event Manager') {
-        toast({ title: "Login Successful!", description: "Welcome back, Event Manager!" })
-        router.push('/event-manager/dashboard');
-    } else if (user && user.role === 'Administrator') {
-        toast({ title: "Login Successful!", description: "Welcome back, Admin!" })
-        router.push('/admin/dashboard');
-    } else if (values.email.endsWith('@klu.ac.in')) {
-        toast({ title: "Login Successful!", description: "Welcome back, Student!" })
-        router.push('/student/dashboard');
+    if (user) {
+        toast({ title: "Login Successful!", description: `Welcome back, ${user.name}!` });
+        if (user.role === 'Administrator') {
+            router.push('/admin/dashboard');
+        } else if (user.role === 'Event Manager') {
+            router.push('/event-manager/dashboard');
+        } else {
+            router.push('/student/dashboard');
+        }
     } else {
-        toast({ variant: "destructive", title: "Login Failed", description: "Invalid credentials or role." })
+        toast({ variant: "destructive", title: "Login Failed", description: "No account found with that email. Please sign up." });
     }
   }
 
   function onSignup(values: z.infer<typeof signupSchema>) {
-    console.log("Signup attempt:", values)
+    const commonData = {
+        id: new Date().toISOString(),
+        name: values.name,
+        email: values.email,
+        role: values.role,
+    };
+
     if (values.role === 'student') {
         const newStudent = {
-            id: new Date().toISOString(),
-            name: values.name,
-            email: values.email,
+            ...commonData,
             registrationNumber: values.registrationNumber || values.email.split('@')[0],
             department: 'Not Assigned',
             registeredEvents: 0,
@@ -113,7 +109,15 @@ export function UnifiedLoginForm() {
         };
         const existingStudents = JSON.parse(localStorage.getItem('students') || '[]');
         localStorage.setItem('students', JSON.stringify([...existingStudents, newStudent]));
+    } else {
+         const newUser = {
+            ...commonData,
+            lastLogin: new Date().toISOString().split('T')[0],
+        };
+        const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+        localStorage.setItem('users', JSON.stringify([...existingUsers, newUser]));
     }
+
     toast({ title: "Account Created!", description: "Your account has been created successfully. You can now log in." })
     setAuthView("login")
   }
