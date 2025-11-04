@@ -44,6 +44,7 @@ export default function AdminEventsPage() {
               </TableHead>
               <TableHead>Title</TableHead>
               <TableHead>Category</TableHead>
+              <TableHead className="hidden md:table-cell">Manager</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden md:table-cell">
                 Registrations
@@ -70,6 +71,9 @@ export default function AdminEventsPage() {
                 <TableCell className="font-medium">{event.title}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{event.category}</Badge>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {event.eventManager}
                 </TableCell>
                 <TableCell>
                   <Badge variant={event.status === 'Published' ? 'default' : 'secondary'}>{event.status}</Badge>

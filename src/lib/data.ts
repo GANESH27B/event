@@ -44,6 +44,7 @@ export const events = [
     inChargeName: "Dr. Alan Grant",
     inChargeEmail: "alan.g@example.com",
     inChargeContact: "123-456-7890",
+    eventManager: "Ellie Sattler",
   },
   {
     id: "EVT002",
@@ -61,6 +62,7 @@ export const events = [
     inChargeName: "Ms. Ellie Sattler",
     inChargeEmail: "ellie.s@example.com",
     inChargeContact: "123-456-7891",
+    eventManager: "John Hammond",
   },
   {
     id: "EVT003",
@@ -78,6 +80,7 @@ export const events = [
     inChargeName: "Mr. Ian Malcolm",
     inChargeEmail: "ian.m@example.com",
     inChargeContact: "123-456-7892",
+    eventManager: "Ellie Sattler",
   },
   {
     id: "EVT004",
@@ -95,6 +98,7 @@ export const events = [
     inChargeName: "Mr. John Hammond",
     inChargeEmail: "john.h@example.com",
     inChargeContact: "123-456-7893",
+    eventManager: "John Hammond",
   },
 ];
 
