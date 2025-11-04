@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "event-1",
+      "description": "A technical workshop with people collaborating around laptops.",
+      "imageUrl": "https://images.unsplash.com/photo-1531421693921-03e5aa6ee863?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx0ZWNoJTIwd29ya3Nob3B8ZW58MHx8fHwxNzYyMjQzMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech workshop"
+    },
+    {
+      "id": "event-2",
+      "description": "A vibrant cultural music festival at a campus with a crowd.",
+      "imageUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtdXNpYyUyMGZlc3RpdmFsfGVufDB8fHx8MTc2MjI0NDg0MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "music festival"
+    },
+    {
+      "id": "event-3",
+      "description": "A professional seminar with a speaker on stage.",
+      "imageUrl": "https://images.unsplash.com/photo-1758691736067-b309ee3ef7b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwcm9mZXNzaW9uYWwlMjBzZW1pbmFyfGVufDB8fHx8MTc2MjI2OTAwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional seminar"
+    },
+    {
+      "id": "event-4",
+      "description": "Students participating in a hands-on art workshop.",
+      "imageUrl": "https://images.unsplash.com/photo-1514195037031-83d60ed3b448?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhcnQlMjB3b3Jrc2hvcHxlbnwwfHx8fDE3NjIyNjU0NTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "art workshop"
+    },
+    {
+      "id": "event-5",
+      "description": "A university hackathon event with teams working late.",
+      "imageUrl": "https://images.unsplash.com/photo-1693386556810-43d9451bdda5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoYWNrYXRob24lMjBldmVudHxlbnwwfHx8fDE3NjIyMDU3Nzl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hackathon event"
+    },
+    {
+      "id": "event-6",
+      "description": "A guest lecture in a large university hall.",
+      "imageUrl": "https://images.unsplash.com/photo-1634226620574-79798606607a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxndWVzdCUyMGxlY3R1cmV8ZW58MHx8fHwxNzYyMjY5MDAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "guest lecture"
+    },
+    {
+      "id": "hero-image-1",
+      "description": "A dynamic image of a crowd at a university event.",
+      "imageUrl": "https://images.unsplash.com/photo-1551471475-a50e9756e790?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxldmVudCUyMGNyb3dkfGVufDB8fHx8MTc2MjE2MTc1NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "event crowd"
+    },
+    {
+      "id": "profile-avatar-1",
+      "description": "Profile avatar for an admin user.",
+      "imageUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjIxODcyNzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "profile-avatar-2",
+      "description": "Profile avatar for a student user.",
+      "imageUrl": "https://images.unsplash.com/photo-1529068755536-a5ade0dcb4e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwcG9ydHJhaXR8ZW58MHx8fHwxNzYyMjU0ODM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student portrait"
+    }
+  ]
 }
