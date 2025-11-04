@@ -26,6 +26,9 @@ export default function Home() {
                 <Button asChild size="lg" variant="secondary" className="font-bold">
                   <Link href="/login/student">Student Login</Link>
                 </Button>
+                 <Button asChild size="lg" variant="outline" className="font-bold">
+                  <Link href="/login/event-manager">Manager Login</Link>
+                </Button>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

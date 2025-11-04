@@ -28,7 +28,7 @@ const formSchema = z.object({
 })
 
 type LoginFormProps = {
-  userType: "Admin" | "Student"
+  userType: "Admin" | "Student" | "Event Manager"
   redirectPath: string
 }
 
