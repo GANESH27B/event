@@ -28,9 +28,10 @@ import { useSearchParams } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import * as XLSX from "xlsx"
 
-
-type Event = (typeof eventType)[number] & { brochure?: string | null };
+type Event = (typeof eventType)[number] & { brochure?: string | null; participants?: any[] };
 
 export default function AdminEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -40,7 +41,9 @@ export default function AdminEventsPage() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewParticipantsOpen, setViewParticipantsOpen] = useState(false);
+  const [uploadParticipantsOpen, setUploadParticipantsOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [participantFile, setParticipantFile] = useState<File | null>(null);
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -86,6 +89,7 @@ export default function AdminEventsPage() {
         title: `Copy of ${eventToDuplicate.title}`,
         status: 'Draft',
         registrations: 0,
+        participants: [],
     };
     const updatedEvents = [...events, newEvent];
     setEvents(updatedEvents);
@@ -100,6 +104,57 @@ export default function AdminEventsPage() {
     setSelectedEvent(event);
     setViewParticipantsOpen(true);
   }
+  
+  const handleUploadParticipants = (event: Event) => {
+    setSelectedEvent(event);
+    setUploadParticipantsOpen(true);
+  }
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setParticipantFile(e.target.files[0]);
+    }
+  };
+
+  const processAndSaveFile = () => {
+    if (!participantFile || !selectedEvent) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const data = e.target?.result;
+      if(data){
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const json = XLSX.utils.sheet_to_json(worksheet);
+
+        const updatedEvents = events.map(event => {
+          if (event.id === selectedEvent.id) {
+            const newParticipants = [...(event.participants || []), ...json];
+            return {
+              ...event,
+              participants: newParticipants,
+              registrations: newParticipants.length,
+            };
+          }
+          return event;
+        });
+
+        setEvents(updatedEvents);
+        localStorage.setItem('events', JSON.stringify(updatedEvents));
+
+        toast({
+          title: "Participants Uploaded",
+          description: `${json.length} participants added to "${selectedEvent.title}".`,
+        });
+        setUploadParticipantsOpen(false);
+        setParticipantFile(null);
+        setSelectedEvent(null);
+      }
+    };
+    reader.readAsBinaryString(participantFile);
+  };
+
 
   return (
     <>
@@ -191,7 +246,7 @@ export default function AdminEventsPage() {
                           <Users className="mr-2 h-4 w-4" />
                           View Participants
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUploadParticipants(event)}>
                           <UploadCloud className="mr-2 h-4 w-4" />
                           Upload Participants
                         </DropdownMenuItem>
@@ -242,10 +297,10 @@ export default function AdminEventsPage() {
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                  {selectedEvent.registrations > 0 ? (
+                  {(selectedEvent.participants && selectedEvent.participants.length > 0) ? (
                     <ul className="space-y-2 h-64 overflow-y-auto">
-                        {Array.from({ length: selectedEvent.registrations }).map((_, i) => (
-                            <li key={i} className="text-sm">participant{i+1}@example.com</li>
+                        {selectedEvent.participants.map((participant: any, i: number) => (
+                            <li key={i} className="text-sm">{participant.email || `participant${i+1}@example.com`}</li>
                         ))}
                     </ul>
                   ) : (
@@ -254,6 +309,27 @@ export default function AdminEventsPage() {
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setViewParticipantsOpen(false)}>Close</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )}
+    
+    {selectedEvent && (
+        <Dialog open={uploadParticipantsOpen} onOpenChange={setUploadParticipantsOpen}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Upload Participants for {selectedEvent.title}</DialogTitle>
+                    <DialogDescription>
+                       Select an Excel or CSV file to bulk upload participants.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                    <Input type="file" onChange={handleFileChange} accept=".xlsx, .xls, .csv" />
+                    {participantFile && <p className="text-sm text-muted-foreground">Selected file: {participantFile.name}</p>}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => {setUploadParticipantsOpen(false); setParticipantFile(null);}}>Cancel</Button>
+                    <Button onClick={processAndSaveFile} disabled={!participantFile}>Upload</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
