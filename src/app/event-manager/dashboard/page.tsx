@@ -9,7 +9,7 @@ export default function EventManagerDashboardPage() {
   // NOTE: Using admin data as a placeholder for event manager
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-headline font-bold">Overview</h1>
+      <h1 className="text-3xl font-headline font-bold">Event Manager Dashboard</h1>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {adminDashboardStats.slice(0, 2).map((stat) => (
           <StatsCard
