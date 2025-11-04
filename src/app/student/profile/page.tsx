@@ -51,6 +51,9 @@ export default function StudentProfilePage() {
       localStorage.setItem('students', JSON.stringify(storedStudents));
       setStudent(updatedStudent);
       
+      // Dispatch custom event to notify other components like the sidebar
+      window.dispatchEvent(new CustomEvent('profileUpdated'));
+
       toast({
         title: "Profile Updated",
         description: "Your profile information has been successfully updated.",

@@ -21,6 +21,11 @@ import {
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import { useEffect, useState } from "react"
+import { students as initialStudents } from "@/lib/data"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
+
+type Student = (typeof initialStudents)[0];
 
 const menuItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -33,6 +38,40 @@ const menuItems = [
 
 export function StudentSidebar() {
   const pathname = usePathname()
+  const avatarImage = PlaceHolderImages.find(img => img.id === 'profile-avatar-2');
+  const [student, setStudent] = useState<Student | null>(null);
+
+  const updateStudentData = () => {
+    // Hardcoded student ID for now, as used elsewhere
+    const studentId = "student-alex-johnson";
+    const storedStudentsString = localStorage.getItem('students');
+    if (storedStudentsString) {
+      const storedStudents = JSON.parse(storedStudentsString);
+      const currentStudent = storedStudents.find((s: Student) => s.id === studentId);
+      if (currentStudent) {
+        setStudent(currentStudent);
+      }
+    }
+  };
+  
+  useEffect(() => {
+    updateStudentData();
+
+    // Listen for storage changes from other tabs
+    window.addEventListener('storage', updateStudentData);
+    
+    // Listen for custom event from the same tab
+    window.addEventListener('profileUpdated', updateStudentData);
+
+    return () => {
+      window.removeEventListener('storage', updateStudentData);
+      window.removeEventListener('profileUpdated', updateStudentData);
+    };
+  }, []);
+  
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  }
 
   return (
     <Sidebar>
@@ -42,11 +81,11 @@ export function StudentSidebar() {
       
       <div className="p-4 text-center">
         <Avatar className="mx-auto h-20 w-20 mb-2">
-            <AvatarImage src="https://images.unsplash.com/photo-1529068755536-a5ade0dcb4e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwcG9ydHJhaXR8ZW58MHx8fHwxNzYyMjU0ODM1fDA&ixlib=rb-4.1.0&q=80&w=1080" alt="Student" />
-            <AvatarFallback>ST</AvatarFallback>
+            <AvatarImage src={avatarImage?.imageUrl} alt={student?.name || 'Student'} />
+            <AvatarFallback>{student ? getInitials(student.name) : 'ST'}</AvatarFallback>
         </Avatar>
-        <p className="font-semibold">Alex Johnson</p>
-        <p className="text-sm text-muted-foreground">alex.j@student.edu</p>
+        <p className="font-semibold">{student?.name || 'Student Name'}</p>
+        <p className="text-sm text-muted-foreground">{student?.email || 'student.email@example.com'}</p>
       </div>
 
       <SidebarMenu className="flex-grow">
