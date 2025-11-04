@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { Separator } from "@/components/ui/separator"
+import { users } from "@/lib/data"
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -27,19 +28,19 @@ const loginSchema = z.object({
 })
 
 const signupSchema = z.object({
-    role: z.enum(["student", "admin"]),
+    role: z.enum(["student", "admin", "event-manager"]),
     email: z.string().email(),
     password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 }).refine(data => {
     if (data.role === 'student' && !data.email.endsWith('@klu.ac.in')) {
         return false;
     }
-    if (data.role === 'admin' && !data.email.endsWith('@gmail.com')) {
+    if ((data.role === 'admin' || data.role === 'event-manager') && !data.email.endsWith('@gmail.com')) {
         return false;
     }
     return true;
 }, {
-    message: "Please use your designated institutional email. Students must use @klu.ac.in and Admins must use @gmail.com.",
+    message: "Please use your designated institutional email. Students must use @klu.ac.in. Admins and Managers must use @gmail.com.",
     path: ["email"],
 });
 
@@ -71,16 +72,20 @@ export function UnifiedLoginForm() {
 
   function onLogin(values: z.infer<typeof loginSchema>) {
     console.log("Login attempt:", values)
-    // Mock role-based redirect
-    if (values.email.endsWith('@klu.ac.in')) {
-        router.push('/student/dashboard');
-    } else if (values.email.endsWith('@gmail.com')) {
+    const user = users.find(u => u.email === values.email);
+
+    if (user && user.role === 'Event Manager') {
+        toast({ title: "Login Successful!", description: "Welcome back, Event Manager!" })
+        router.push('/event-manager/dashboard');
+    } else if (user && user.role === 'Administrator') {
+        toast({ title: "Login Successful!", description: "Welcome back, Admin!" })
         router.push('/admin/dashboard');
+    } else if (values.email.endsWith('@klu.ac.in')) {
+        toast({ title: "Login Successful!", description: "Welcome back, Student!" })
+        router.push('/student/dashboard');
     } else {
-        // Fallback for other email domains, or show an error
-        toast({ variant: "destructive", title: "Login Failed", description: "Invalid email domain for login." })
+        toast({ variant: "destructive", title: "Login Failed", description: "Invalid credentials or role." })
     }
-    toast({ title: "Login Successful!", description: "Welcome back!" })
   }
 
   function onSignup(values: z.infer<typeof signupSchema>) {
@@ -159,10 +164,11 @@ export function UnifiedLoginForm() {
                     render={({ field }) => (
                         <FormItem className="space-y-3">
                             <FormLabel>I am signing up as a...</FormLabel>
-                             <Tabs defaultValue="student" className="w-full" onValueChange={(value) => field.onChange(value as "student" | "admin")}>
-                                <TabsList className="grid w-full grid-cols-2">
+                             <Tabs defaultValue="student" className="w-full" onValueChange={(value) => field.onChange(value as "student" | "admin" | "event-manager")}>
+                                <TabsList className="grid w-full grid-cols-3">
                                     <TabsTrigger value="student">Student</TabsTrigger>
                                     <TabsTrigger value="admin">Admin</TabsTrigger>
+                                    <TabsTrigger value="event-manager">Manager</TabsTrigger>
                                 </TabsList>
                             </Tabs>
                             <FormMessage />
@@ -172,7 +178,7 @@ export function UnifiedLoginForm() {
               <FormField control={signupForm.control} name="email" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Email</FormLabel>
-                  <FormControl><Input placeholder="name@klu.ac.in" {...field} /></FormControl>
+                  <FormControl><Input placeholder="name@example.com" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
