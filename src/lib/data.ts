@@ -136,7 +136,7 @@ export const studentMyEvents = {
     upcoming: [events[0], events[2]],
     past: [
         { ...events[1], id: "EVT002-PAST", date: "2024-04-10", certificate: true },
-        { ...events[4], id: "EVT005-PAST", date: "2024-03-20", title: "Campus Hackathon 2024", certificate: true}
+        { ...events[3], id: "EVT005-PAST", date: "2024-03-20", title: "Campus Hackathon 2024", certificate: true, image: getImage('event-5') }
     ]
 }
 
