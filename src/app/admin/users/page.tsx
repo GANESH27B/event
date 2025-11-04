@@ -22,6 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { MoreHorizontal, PlusCircle } from "lucide-react"
 import { useEffect, useState, useMemo } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 type User = {
   id: string,
@@ -31,15 +32,10 @@ type User = {
   lastLogin: string
 }
 
-export default function AdminUsersPage({
-    searchParams,
-  }: {
-    searchParams?: {
-      query?: string;
-    };
-  }) {
+export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
-  const query = searchParams?.query || '';
+  const searchParams = useSearchParams();
+  const query = searchParams.get('query') || '';
 
 
   useEffect(() => {
