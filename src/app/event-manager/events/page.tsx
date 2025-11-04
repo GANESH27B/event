@@ -35,7 +35,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 type Event = (typeof eventType)[number] & { brochure?: string | null; participants?: any[] };
 
 export default function EventManagerEventsPage() {
-  const [events, setEvents] = useState<Event[]>([]);
+  const [allEvents, setAllEvents] = useState<Event[]>([]);
+  const [managedEvents, setManagedEvents] = useState<Event[]>([]);
   const searchParams = useSearchParams();
   const query = searchParams.get('query') || '';
   const { toast } = useToast();
@@ -47,23 +48,35 @@ export default function EventManagerEventsPage() {
   const [participantFile, setParticipantFile] = useState<File | null>(null);
   const [participantSearch, setParticipantSearch] = useState('');
 
-
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+
     if (storedEvents) {
-      // For a manager, we might filter events they manage. For now, showing all.
-      setEvents(JSON.parse(storedEvents));
+      const eventsList: Event[] = JSON.parse(storedEvents);
+      setAllEvents(eventsList);
+
+      if (loggedInUserString) {
+        const user = JSON.parse(loggedInUserString);
+        // Filter events created by the logged-in manager
+        const userManagedEvents = eventsList.filter(event => event.eventManager === user.name);
+        setManagedEvents(userManagedEvents);
+      } else {
+        // If no one is logged in, show no events for a manager.
+        setManagedEvents([]);
+      }
     }
   }, []);
 
   const filteredEvents = useMemo(() => {
+    const sourceEvents = managedEvents;
     if (!query) {
-      return events;
+      return sourceEvents;
     }
-    return events.filter((event) =>
+    return sourceEvents.filter((event) =>
       event.title.toLowerCase().includes(query.toLowerCase())
     );
-  }, [events, query]);
+  }, [managedEvents, query]);
   
   const filteredParticipants = useMemo(() => {
     if (!selectedEvent?.participants) return [];
@@ -85,9 +98,14 @@ export default function EventManagerEventsPage() {
   const deleteEvent = () => {
     if (!selectedEvent) return;
 
-    const updatedEvents = events.filter(event => event.id !== selectedEvent.id);
-    setEvents(updatedEvents);
+    const updatedEvents = allEvents.filter(event => event.id !== selectedEvent.id);
+    setAllEvents(updatedEvents);
     localStorage.setItem('events', JSON.stringify(updatedEvents));
+    
+    // Also update the managed events view
+    const updatedManagedEvents = managedEvents.filter(event => event.id !== selectedEvent.id);
+    setManagedEvents(updatedManagedEvents);
+
 
     toast({
       title: "Event Deleted",
@@ -99,6 +117,10 @@ export default function EventManagerEventsPage() {
   };
 
   const duplicateEvent = (eventToDuplicate: Event) => {
+     const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (!loggedInUserString) return;
+    const user = JSON.parse(loggedInUserString);
+
     const newEvent = {
         ...eventToDuplicate,
         id: new Date().toISOString(),
@@ -106,10 +128,15 @@ export default function EventManagerEventsPage() {
         status: 'Draft',
         registrations: 0,
         participants: [],
+        eventManager: user.name, // Assign to current user
     };
-    const updatedEvents = [...events, newEvent];
-    setEvents(updatedEvents);
+    const updatedEvents = [...allEvents, newEvent];
+    setAllEvents(updatedEvents);
     localStorage.setItem('events', JSON.stringify(updatedEvents));
+    
+    // Also update the managed events view
+    setManagedEvents([...managedEvents, newEvent]);
+
     toast({
         title: "Event Duplicated",
         description: `"${eventToDuplicate.title}" has been duplicated.`,
@@ -145,7 +172,7 @@ export default function EventManagerEventsPage() {
         const worksheet = workbook.Sheets[sheetName];
         const json = XLSX.utils.sheet_to_json(worksheet);
 
-        const updatedEvents = events.map(event => {
+        const updatedEvents = allEvents.map(event => {
           if (event.id === selectedEvent.id) {
             const newParticipants = [...(event.participants || []), ...json];
             return {
@@ -157,8 +184,15 @@ export default function EventManagerEventsPage() {
           return event;
         });
 
-        setEvents(updatedEvents);
+        setAllEvents(updatedEvents);
         localStorage.setItem('events', JSON.stringify(updatedEvents));
+        
+        // Refresh managed events view with updated data
+        const loggedInUserString = sessionStorage.getItem('loggedInUser');
+        if(loggedInUserString) {
+            const user = JSON.parse(loggedInUserString);
+            setManagedEvents(updatedEvents.filter(e => e.eventManager === user.name));
+        }
 
         toast({
           title: "Participants Uploaded",
@@ -279,7 +313,7 @@ export default function EventManagerEventsPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={8} className="h-24 text-center">
-                    No events found.
+                    You have not created any events yet.
                   </TableCell>
                 </TableRow>
               )}

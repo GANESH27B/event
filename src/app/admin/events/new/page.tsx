@@ -83,6 +83,17 @@ export default function NewEventPage() {
   })
 
   function onSubmit(data: EventFormValues) {
+    const loggedInUserString = sessionStorage.getItem('loggedInUser');
+    if (!loggedInUserString) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "You must be logged in to create an event.",
+        });
+        return;
+    }
+    const user = JSON.parse(loggedInUserString);
+
     const newEvent = {
         id: new Date().toISOString(),
         title: data.eventTitle,
@@ -96,7 +107,7 @@ export default function NewEventPage() {
         inChargeName: data.inChargeName,
         inChargeEmail: data.inChargeEmail,
         inChargeContact: data.contactNumber,
-        eventManager: "Admin", // Assuming admin creates it
+        eventManager: user.name, // Set the creator's name
         registrations: 0,
         status: 'Published',
         brochure: data.eventBrochure?.[0]?.name || null,
@@ -115,7 +126,14 @@ export default function NewEventPage() {
       title: "Event Created Successfully!",
       description: `${data.eventTitle} has been added to the system.`,
     })
-    router.push('/admin/events');
+
+    if (user.role === 'Administrator') {
+        router.push('/admin/events');
+    } else if (user.role === 'Event Manager') {
+        router.push('/event-manager/events');
+    } else {
+        router.push('/');
+    }
   }
 
   const brochureRef = form.register("eventBrochure");
