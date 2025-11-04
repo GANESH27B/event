@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -112,16 +113,17 @@ export function UnifiedLoginForm() {
   }
 
   function onSignup(values: z.infer<typeof signupSchema>) {
+    let newAccount: any;
     const commonData = {
         id: new Date().toISOString(),
         name: values.name,
         email: values.email,
+        role: values.role === 'admin' ? 'Administrator' : values.role === 'event-manager' ? 'Event Manager' : 'student',
     };
 
     if (values.role === 'student') {
         const newStudent = {
             ...commonData,
-            role: 'student',
             registrationNumber: values.registrationNumber || values.email.split('@')[0],
             department: 'Not Assigned',
             registeredEvents: 0,
@@ -129,18 +131,35 @@ export function UnifiedLoginForm() {
         };
         const existingStudents = JSON.parse(localStorage.getItem('students') || '[]');
         localStorage.setItem('students', JSON.stringify([...existingStudents, newStudent]));
+        newAccount = newStudent;
     } else {
          const newUser = {
             ...commonData,
-            role: values.role,
             lastLogin: new Date().toISOString().split('T')[0],
         };
         const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
         localStorage.setItem('users', JSON.stringify([...existingUsers, newUser]));
+        newAccount = newUser;
     }
 
-    toast({ title: "Account Created!", description: "Your account has been created successfully. You can now log in." })
-    setAuthView("login")
+    sessionStorage.setItem('loggedInUser', JSON.stringify(newAccount));
+    window.dispatchEvent(new CustomEvent('userLoggedIn'));
+
+    toast({ title: "Account Created!", description: `Welcome, ${newAccount.name}! You are now logged in.` })
+    
+    switch (newAccount.role) {
+        case 'Administrator':
+            router.push('/admin/dashboard');
+            break;
+        case 'Event Manager':
+            router.push('/event-manager/dashboard');
+            break;
+        case 'student':
+            router.push('/student/dashboard');
+            break;
+        default:
+            router.push('/');
+    }
   }
 
   function onForgotPassword(values: z.infer<typeof forgotPasswordSchema>) {
@@ -301,3 +320,5 @@ export function UnifiedLoginForm() {
     </Card>
   )
 }
+
+    
