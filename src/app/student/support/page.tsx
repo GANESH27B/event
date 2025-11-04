@@ -34,7 +34,15 @@ export default function StudentSupportPage() {
     useEffect(() => {
         const loggedInUser = sessionStorage.getItem('loggedInUser');
         const allTicketsString = localStorage.getItem('supportTickets');
-        const allTickets = allTicketsString ? JSON.parse(allTicketsString) : initialTickets;
+        let allTickets: SupportTicket[];
+
+        if (allTicketsString) {
+            allTickets = JSON.parse(allTicketsString);
+        } else {
+            allTickets = initialTickets;
+            localStorage.setItem('supportTickets', JSON.stringify(initialTickets));
+        }
+
         setTickets(allTickets);
 
         if (loggedInUser) {
