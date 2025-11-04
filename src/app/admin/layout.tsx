@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react"
 import {
   SidebarProvider,
@@ -11,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Button } from "@/components/ui/button"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { SearchInput } from "@/components/app/search-input"
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const avatar = PlaceHolderImages.find(img => img.id === 'profile-avatar-1');
@@ -22,14 +24,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
           <SidebarTrigger className="md:hidden" />
           <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search events, students..."
-                className="w-full bg-background shadow-none appearance-none pl-8 md:w-2/3 lg:w-1/3"
-              />
-            </div>
+            <SearchInput placeholder="Search events, students, users..." />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

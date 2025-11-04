@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -19,7 +20,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, PlusCircle } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import Link from "next/link"
 
 type User = {
@@ -30,8 +31,16 @@ type User = {
   lastLogin: string
 }
 
-export default function AdminUsersPage() {
+export default function AdminUsersPage({
+    searchParams,
+  }: {
+    searchParams?: {
+      query?: string;
+    };
+  }) {
   const [users, setUsers] = useState<User[]>([]);
+  const query = searchParams?.query || '';
+
 
   useEffect(() => {
     const storedUsers = localStorage.getItem('users');
@@ -39,6 +48,15 @@ export default function AdminUsersPage() {
       setUsers(JSON.parse(storedUsers));
     }
   }, []);
+
+  const filteredUsers = useMemo(() => {
+    if (!query) {
+      return users;
+    }
+    return users.filter((user) =>
+      user.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [users, query]);
 
   const deleteUser = (userId: string) => {
     const updatedUsers = users.filter(user => user.id !== userId);
@@ -75,8 +93,8 @@ export default function AdminUsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.length > 0 ? (
-              users.map((user) => (
+            {filteredUsers.length > 0 ? (
+              filteredUsers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>

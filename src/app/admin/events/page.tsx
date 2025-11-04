@@ -22,13 +22,20 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, UploadCloud, CheckCircle, XCircle } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import type { events as eventType } from "@/lib/data"
 
 type Event = (typeof eventType)[number] & { brochure?: string | null };
 
-export default function AdminEventsPage() {
+export default function AdminEventsPage({
+    searchParams,
+  }: {
+    searchParams?: {
+      query?: string;
+    };
+  }) {
   const [events, setEvents] = useState<Event[]>([]);
+  const query = searchParams?.query || '';
 
   useEffect(() => {
     const storedEvents = localStorage.getItem('events');
@@ -36,6 +43,15 @@ export default function AdminEventsPage() {
       setEvents(JSON.parse(storedEvents));
     }
   }, []);
+
+  const filteredEvents = useMemo(() => {
+    if (!query) {
+      return events;
+    }
+    return events.filter((event) =>
+      event.title.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [events, query]);
 
   const deleteEvent = (eventId: string) => {
     const updatedEvents = events.filter(event => event.id !== eventId);
@@ -78,8 +94,8 @@ export default function AdminEventsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {events.length > 0 ? (
-              events.map((event) => (
+            {filteredEvents.length > 0 ? (
+              filteredEvents.map((event) => (
                 <TableRow key={event.id}>
                   <TableCell className="hidden sm:table-cell">
                     <Image

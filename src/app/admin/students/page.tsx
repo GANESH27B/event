@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -18,7 +19,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { MoreHorizontal } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 
 type Student = {
     id: string;
@@ -29,8 +30,16 @@ type Student = {
     attendedEvents: number;
 }
 
-export default function AdminStudentsPage() {
+export default function AdminStudentsPage({
+    searchParams,
+  }: {
+    searchParams?: {
+      query?: string;
+    };
+  }) {
   const [students, setStudents] = useState<Student[]>([]);
+  const query = searchParams?.query || '';
+
 
   useEffect(() => {
     const storedStudents = localStorage.getItem('students');
@@ -38,6 +47,15 @@ export default function AdminStudentsPage() {
       setStudents(JSON.parse(storedStudents));
     }
   }, []);
+
+  const filteredStudents = useMemo(() => {
+    if (!query) {
+      return students;
+    }
+    return students.filter((student) =>
+      student.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [students, query]);
 
   return (
     <Card>
@@ -60,8 +78,8 @@ export default function AdminStudentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {students.length > 0 ? (
-                students.map((student) => (
+            {filteredStudents.length > 0 ? (
+                filteredStudents.map((student) => (
                 <TableRow key={student.id}>
                     <TableCell className="font-medium">{student.name}</TableCell>
                     <TableCell>{student.email}</TableCell>
