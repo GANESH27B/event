@@ -77,7 +77,8 @@ export function UnifiedLoginForm() {
     } else if (values.email.endsWith('@gmail.com')) {
         router.push('/admin/dashboard');
     } else {
-        router.push('/event-manager/dashboard');
+        // Fallback for other email domains, or show an error
+        toast({ variant: "destructive", title: "Login Failed", description: "Invalid email domain for login." })
     }
     toast({ title: "Login Successful!", description: "Welcome back!" })
   }
